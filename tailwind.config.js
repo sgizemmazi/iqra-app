@@ -1,1 +1,35 @@
-module.exports = { darkMode: "class", content: ["./app/**/*.{ts,tsx}", "./src/**/*.{ts,tsx}"], presets: [require("nativewind/preset")], theme: { extend: {} } };
+const tokens = [
+  'bg', 'surface', 'border', 'divider', 'text', 'muted',
+  'accent', 'on-accent', 'accent-soft', 'accent-strong', 'label', 'arabic',
+  'panel', 'on-panel', 'panel-muted', 'panel-accent', 'empty',
+  'nav', 'nav-border', 'nav-inactive', 'paper', 'highlight', 'warning',
+];
+
+// Renk değerleri src/theme/colors.ts içinde; burada sadece CSS değişkenlerine bağlanıyor.
+const colors = Object.fromEntries(
+  tokens.map((t) => [t, `rgb(var(--c-${t}) / <alpha-value>)`]),
+);
+
+/** @type {import('tailwindcss').Config} */
+module.exports = {
+  content: ['./src/**/*.{ts,tsx}'],
+  presets: [require('nativewind/preset')],
+  theme: {
+    extend: {
+      colors,
+      fontFamily: {
+        // React Native'de her ağırlık ayrı bir font dosyası
+        sans: ['Rubik_400Regular'],
+        light: ['Rubik_300Light'],
+        medium: ['Rubik_500Medium'],
+        semibold: ['Rubik_600SemiBold'],
+        bold: ['Rubik_700Bold'],
+        quran: ['AmiriQuran_400Regular'],
+      },
+      borderRadius: {
+        card: '20px',
+      },
+    },
+  },
+  plugins: [],
+};
