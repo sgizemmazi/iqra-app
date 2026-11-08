@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import {
   Animated,
   FlatList,
+  Platform,
   Pressable,
   Text,
   View,
@@ -39,6 +40,17 @@ export function PrayerCarousel({ prayers, selected, currentIndex, nextIndex, wid
   const listRef = useRef<FlatList<PrayerTime>>(null);
   const lastIndex = useRef(selected);
   const side = (width - CARD_W) / 2;
+  const offsets = useMemo(() => prayers.map((_, i) => i * STEP), [prayers]);
+  const settleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  /** Bırakıldığında kart her zaman tam ortaya oturur. */
+  const settle = useCallback(
+    (x: number) => {
+      const i = Math.max(0, Math.min(prayers.length - 1, Math.round(x / STEP)));
+      if (Math.abs(x - i * STEP) > 0.5) listRef.current?.scrollToOffset({ offset: i * STEP, animated: true });
+    },
+    [prayers.length],
+  );
 
   // Dışarıdan seçim değişirse (ör. vakit girince) karta kaydır
   useEffect(() => {
@@ -57,8 +69,14 @@ export function PrayerCarousel({ prayers, selected, currentIndex, nextIndex, wid
         Haptics.selectionAsync().catch(() => undefined);
         onSelect(clamped);
       }
+      // Web'de momentum olayı yok: kaydırma durunca hizala
+      if (Platform.OS === 'web') {
+        const x = e.nativeEvent.contentOffset.x;
+        if (settleTimer.current) clearTimeout(settleTimer.current);
+        settleTimer.current = setTimeout(() => settle(x), 140);
+      }
     },
-    [onSelect, prayers.length],
+    [onSelect, prayers.length, settle],
   );
 
   return (
@@ -68,10 +86,17 @@ export function PrayerCarousel({ prayers, selected, currentIndex, nextIndex, wid
       keyExtractor={(p) => p.key}
       horizontal
       showsHorizontalScrollIndicator={false}
-      snapToInterval={STEP}
+      snapToOffsets={offsets}
+      snapToAlignment="start"
       decelerationRate="fast"
       disableIntervalMomentum
-      contentContainerStyle={{ paddingHorizontal: side, paddingTop: 4, paddingBottom: 24, gap: GAP }}
+      onScrollEndDrag={(e) => {
+        // Hızsız bırakılırsa momentum başlamaz; hizalamayı biz yaparız
+        const v = e.nativeEvent.velocity?.x ?? 0;
+        if (Math.abs(v) < 0.05) settle(e.nativeEvent.contentOffset.x);
+      }}
+      onMomentumScrollEnd={(e) => settle(e.nativeEvent.contentOffset.x)}
+      contentContainerStyle={{ paddingHorizontal: side, paddingTop: 22, paddingBottom: 24 }}
       getItemLayout={(_, index) => ({ length: STEP, offset: STEP * index, index })}
       contentOffset={{ x: selected * STEP, y: 0 }}
       onContentSizeChange={() => listRef.current?.scrollToOffset({ offset: lastIndex.current * STEP, animated: false })}
@@ -83,6 +108,9 @@ export function PrayerCarousel({ prayers, selected, currentIndex, nextIndex, wid
       style={{ flexGrow: 0 }}
       renderItem={({ item, index }) => (
         <PrayerCard
+          index={index}
+          last={index === prayers.length - 1}
+          scrollX={scrollX}
           prayer={item}
           label={index === nextIndex ? 'Sıradaki vakit' : index === currentIndex ? 'Şu anki vakit' : item.ordinal}
           isSelected={index === selected}
@@ -94,11 +122,17 @@ export function PrayerCarousel({ prayers, selected, currentIndex, nextIndex, wid
 }
 
 function PrayerCard({
+  index,
+  last,
+  scrollX,
   prayer,
   label,
   isSelected,
   onPress,
 }: {
+  index: number;
+  last: boolean;
+  scrollX: Animated.Value;
   prayer: PrayerTime;
   label: string;
   isSelected: boolean;
@@ -108,7 +142,13 @@ function PrayerCard({
   const off = usePrayerAlerts((s) => !!s.off[prayer.key]);
   const toggle = usePrayerAlerts((s) => s.toggle);
 
+  // Ortaya gelen kart yükselir, yandakiler hafifçe küçülüp aşağıda kalır
+  const range = [(index - 1) * STEP, index * STEP, (index + 1) * STEP];
+  const lift = scrollX.interpolate({ inputRange: range, outputRange: [10, -14, 10], extrapolate: 'clamp' });
+  const scale = scrollX.interpolate({ inputRange: range, outputRange: [0.94, 1, 0.94], extrapolate: 'clamp' });
+
   return (
+    <Animated.View style={{ marginRight: last ? 0 : GAP, transform: [{ translateY: lift }, { scale }] }}>
     <Pressable
       onPress={isSelected ? undefined : onPress}
       accessibilityRole={isSelected ? undefined : 'button'}
@@ -140,6 +180,7 @@ function PrayerCard({
         {prayer.name} {formatClock(prayer.time)}
       </Text>
     </Pressable>
+    </Animated.View>
   );
 }
 
