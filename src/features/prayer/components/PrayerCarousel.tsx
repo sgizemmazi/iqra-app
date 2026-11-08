@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef } from 'react';
 import {
+  Animated,
   FlatList,
   Pressable,
   Text,
@@ -19,7 +20,8 @@ import { PrayerGlyph } from './PrayerGlyph';
 
 export const CARD_W = 290;
 const GAP = 12;
-const STEP = CARD_W + GAP;
+export const CARD_STEP = CARD_W + GAP;
+const STEP = CARD_STEP;
 
 type Props = {
   prayers: PrayerTime[];
@@ -27,11 +29,13 @@ type Props = {
   currentIndex: number;
   nextIndex: number;
   width: number;
+  /** Kaydırma konumu (px); gökyüzü bu değere bağlı döner */
+  scrollX: Animated.Value;
   onSelect: (index: number) => void;
 };
 
 /** Yana kaydırılan vakit kartları. Ortadaki kart seçili vakittir. */
-export function PrayerCarousel({ prayers, selected, currentIndex, nextIndex, width, onSelect }: Props) {
+export function PrayerCarousel({ prayers, selected, currentIndex, nextIndex, width, scrollX, onSelect }: Props) {
   const listRef = useRef<FlatList<PrayerTime>>(null);
   const lastIndex = useRef(selected);
   const side = (width - CARD_W) / 2;
@@ -58,7 +62,7 @@ export function PrayerCarousel({ prayers, selected, currentIndex, nextIndex, wid
   );
 
   return (
-    <FlatList
+    <Animated.FlatList
       ref={listRef}
       data={prayers}
       keyExtractor={(p) => p.key}
@@ -71,7 +75,10 @@ export function PrayerCarousel({ prayers, selected, currentIndex, nextIndex, wid
       getItemLayout={(_, index) => ({ length: STEP, offset: STEP * index, index })}
       contentOffset={{ x: selected * STEP, y: 0 }}
       onContentSizeChange={() => listRef.current?.scrollToOffset({ offset: lastIndex.current * STEP, animated: false })}
-      onScroll={onScroll}
+      onScroll={Animated.event([{ nativeEvent: { contentOffset: { x: scrollX } } }], {
+        useNativeDriver: false,
+        listener: onScroll,
+      })}
       scrollEventThrottle={16}
       style={{ flexGrow: 0 }}
       renderItem={({ item, index }) => (

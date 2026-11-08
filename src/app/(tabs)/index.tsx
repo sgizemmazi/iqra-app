@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Animated, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import { setStatusBarStyle } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -7,7 +7,7 @@ import Svg, { Circle, Path } from 'react-native-svg';
 
 import { DailyCards } from '@/features/home/DailyCards';
 import { CountdownRing } from '@/features/prayer/components/CountdownRing';
-import { PrayerCarousel } from '@/features/prayer/components/PrayerCarousel';
+import { CARD_STEP, PrayerCarousel } from '@/features/prayer/components/PrayerCarousel';
 import { SkyBackdrop } from '@/features/prayer/components/SkyBackdrop';
 import { formatDate } from '@/features/prayer/format';
 import { formatHijri } from '@/features/prayer/hijri';
@@ -47,6 +47,13 @@ export default function VakitlerScreen() {
   const [selected, setSelected] = useState(defaultIndex);
   const [followDefault, setFollowDefault] = useState(true);
 
+  // Kartların kaydırma konumu → gök küresinin dönüşü (0 = İmsak … 5 = Yatsı)
+  const scrollX = useRef(new Animated.Value(defaultIndex * CARD_STEP)).current;
+  const position = useMemo(
+    () => scrollX.interpolate({ inputRange: [0, CARD_STEP], outputRange: [0, 1], extrapolate: 'extend' }),
+    [scrollX],
+  );
+
   // Kullanıcı kaydırmadıysa, vakit girince seçimi de ilerlet
   useEffect(() => {
     if (followDefault) setSelected(defaultIndex);
@@ -69,7 +76,7 @@ export default function VakitlerScreen() {
   return (
     <ScrollView className="flex-1 bg-bg" contentContainerStyle={{ paddingBottom: 24 }} showsVerticalScrollIndicator={false}>
       <View style={{ height: heroH + insets.top }}>
-        <SkyBackdrop prayer={state.today[selected]!.key} width={width} height={heroH + insets.top} fadeTo={colors.bg} />
+        <SkyBackdrop position={position} width={width} height={heroH + insets.top} fadeTo={colors.bg} />
 
         <View style={{ paddingTop: insets.top + 8 }} className="flex-row items-center justify-between px-4">
           <Pressable
@@ -111,6 +118,7 @@ export default function VakitlerScreen() {
           currentIndex={state.currentIndex}
           nextIndex={state.nextIndex}
           width={width}
+          scrollX={scrollX}
           onSelect={onSelect}
         />
       </View>
