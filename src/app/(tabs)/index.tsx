@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
-import { useFocusEffect } from 'expo-router';
+import { Link, useFocusEffect } from 'expo-router';
 import { setStatusBarStyle } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Path } from 'react-native-svg';
@@ -97,13 +97,15 @@ export default function VakitlerScreen() {
               {formatDate(now)} · {formatHijri(now)}
             </Text>
           </View>
-          <View
-            accessible
-            accessibilityLabel={`Kıble yönü ${qibla} derece`}
-            className="h-11 min-w-11 items-center justify-center rounded-[14px] bg-white/20 px-2">
-            <Text className="font-medium text-[10px] text-white">Kıble</Text>
-            <Text className="font-semibold text-[13px] text-white">{qibla}°</Text>
-          </View>
+          <Link href="/kible" asChild>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`Kıble pusulasını aç. Kıble yönü ${qibla} derece`}
+              className="h-11 min-w-11 items-center justify-center rounded-[14px] bg-white/20 px-2 active:bg-white/30">
+              <Text className="font-medium text-[10px] text-white">Kıble</Text>
+              <Text className="font-semibold text-[13px] text-white">{qibla}°</Text>
+            </Pressable>
+          </Link>
         </View>
 
         <View className="mt-4 items-center">
