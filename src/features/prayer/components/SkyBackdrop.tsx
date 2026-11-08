@@ -267,51 +267,89 @@ function Birds({ color, width, top }: { color: string; width: number; top: numbe
   );
 }
 
-/** Osmanlı selâtin camisi silüeti: kasnaklı ana kubbe, yarım kubbeler, şerefeli minareler, serviler. */
+/**
+ * Klasik Osmanlı selâtin camisi silüeti (Sultanahmet / Süleymaniye oranlarında):
+ * payandalı kasnak üzerinde yarım küre ana kubbe ve alem, köşelerde ağırlık kuleleri,
+ * iki yanda kademeli yarım kubbeler ve revak kubbeleri, üç şerefeli kalem minareler,
+ * kurşun külahlar, serviler.
+ */
 function Mosque({ color }: { color: string }) {
+  const BASE = 176;
   const minaret = (x: number, top: number, w: number, balconies: number[]) => (
     <>
-      <Rect x={x - w / 2} y={top} width={w} height={220 - top} fill={color} />
-      <Path d={`M${x - w / 2} ${top} L${x} ${top - 26} L${x + w / 2} ${top} Z`} fill={color} />
-      <Rect x={x - 0.6} y={top - 34} width={1.2} height={9} fill={color} />
+      {/* kaide */}
+      <Rect x={x - w / 2 - 2} y={BASE - 16} width={w + 4} height={16} fill={color} />
+      {/* gövde (yukarı doğru hafif incelir) */}
+      <Path d={`M${x - w / 2} ${BASE - 16} L${x - w / 2 + 0.6} ${top} L${x + w / 2 - 0.6} ${top} L${x + w / 2} ${BASE - 16} Z`} fill={color} />
+      {/* kurşun külah ve alem */}
+      <Path d={`M${x - w / 2 + 0.2} ${top} L${x} ${top - 25} L${x + w / 2 - 0.2} ${top} Z`} fill={color} />
+      <Rect x={x - 0.5} y={top - 33} width={1} height={9} fill={color} />
+      <Circle cx={x} cy={top - 29} r={1.3} fill={color} />
+      {/* şerefeler: taşkın balkon ve altında mukarnas çıkması */}
       {balconies.map((y) => (
-        <Path key={y} d={`M${x - w / 2 - 3.5} ${y} h${w + 7} l-2 3 h${-(w + 3)} Z`} fill={color} />
+        <Path key={y} d={`M${x - w / 2 - 4} ${y} h${w + 8} v1.6 l-3 3.4 h${-(w + 2)} l-3 -3.4 Z`} fill={color} />
       ))}
     </>
   );
   const dome = (cx: number, base: number, r: number) => (
-    <Path d={`M${cx - r} ${base} C${cx - r} ${base - r * 1.05} ${cx + r} ${base - r * 1.05} ${cx + r} ${base} Z`} fill={color} />
+    <>
+      <Path d={`M${cx - r} ${base} A${r} ${r * 0.92} 0 0 1 ${cx + r} ${base} Z`} fill={color} />
+      <Rect x={cx - 0.4} y={base - r * 0.92 - 4} width={0.8} height={4.5} fill={color} />
+    </>
   );
   const cypress = (x: number, base: number, h: number, w: number) => (
     <Path d={`M${x} ${base - h} C${x + w} ${base - h * 0.55} ${x + w} ${base} ${x} ${base} C${x - w} ${base} ${x - w} ${base - h * 0.55} ${x} ${base - h} Z`} fill={color} />
   );
+  const drumButtresses = [] as number[];
+  for (let x = 153; x <= 235; x += 8) drumButtresses.push(x);
 
   return (
     <>
-      {cypress(18, 178, 46, 7)}
-      {cypress(32, 182, 34, 6)}
-      {cypress(372, 178, 46, 7)}
-      {cypress(358, 182, 34, 6)}
+      {/* serviler */}
+      {cypress(16, 180, 50, 7)}
+      {cypress(30, 182, 36, 6)}
+      {cypress(374, 180, 50, 7)}
+      {cypress(360, 182, 36, 6)}
 
-      {minaret(56, 92, 5, [124])}
-      {minaret(334, 92, 5, [124])}
-      {minaret(82, 40, 6, [78, 108])}
-      {minaret(308, 40, 6, [78, 108])}
+      {/* minareler: dışta iki şerefeli, içte üç şerefeli ve daha uzun */}
+      {minaret(56, 54, 5, [90, 122])}
+      {minaret(334, 54, 5, [90, 122])}
+      {minaret(80, 28, 5.5, [66, 96, 126])}
+      {minaret(310, 28, 5.5, [66, 96, 126])}
 
-      <Rect x={92} y={150} width={206} height={70} fill={color} />
-      {dome(110, 152, 14)}
-      {dome(280, 152, 14)}
-      {dome(140, 140, 16)}
-      {dome(250, 140, 16)}
+      {/* alt revaklar ve revak kubbeleri */}
+      <Rect x={96} y={140} width={198} height={BASE - 140} fill={color} />
+      {dome(106, 141, 8)}
+      {dome(124, 141, 8)}
+      {dome(266, 141, 8)}
+      {dome(284, 141, 8)}
 
-      <Path d="M126 140 C126 116 144 104 164 104 L164 140 Z" fill={color} />
-      <Path d="M264 140 C264 116 246 104 226 104 L226 140 Z" fill={color} />
-      <Rect x={124} y={136} width={142} height={20} fill={color} />
+      {/* ara kat ve kademeli yarım kubbeler */}
+      <Rect x={112} y={122} width={166} height={20} fill={color} />
+      {dome(124, 124, 9)}
+      {dome(266, 124, 9)}
+      <Path d="M153 102 C134 102 118 110 112 124 L153 124 Z" fill={color} />
+      <Path d="M237 102 C256 102 272 110 278 124 L237 124 Z" fill={color} />
 
-      <Rect x={160} y={98} width={70} height={42} fill={color} />
-      <Path d="M157 100 C157 64 176 52 195 52 C214 52 233 64 233 100 Z" fill={color} />
-      <Rect x={194.3} y={30} width={1.4} height={24} fill={color} />
-      <Circle cx={195} cy={33} r={2.6} fill={color} />
+      {/* köşe ağırlık kuleleri */}
+      <Rect x={144} y={86} width={7} height={22} fill={color} />
+      {dome(147.5, 87, 4.6)}
+      <Rect x={239} y={86} width={7} height={22} fill={color} />
+      {dome(242.5, 87, 4.6)}
+
+      {/* kubbeyi taşıyan gövde ve payandalı kasnak */}
+      <Rect x={150} y={104} width={90} height={22} fill={color} />
+      <Rect x={150} y={96} width={90} height={12} fill={color} />
+      {drumButtresses.map((x) => (
+        <Rect key={x} x={x} y={92} width={2.4} height={5} fill={color} />
+      ))}
+
+      {/* ana kubbe ve alem */}
+      <Path d="M149 98 C149 68 170 52 195 52 C220 52 241 68 241 98 Z" fill={color} />
+      <Rect x={194.4} y={35} width={1.2} height={18} fill={color} />
+      <Circle cx={195} cy={47} r={1.9} fill={color} />
+      <Circle cx={195} cy={42} r={1.4} fill={color} />
+      <Path d="M195 29.5 A3.6 3.6 0 1 0 195 36.7 A2.6 3.6 0 1 1 195 29.5 Z" fill={color} />
     </>
   );
 }
