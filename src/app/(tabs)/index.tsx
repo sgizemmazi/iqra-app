@@ -14,7 +14,6 @@ import { formatHijri } from '@/features/prayer/hijri';
 import { usePrayerAlerts } from '@/features/prayer/notificationPrefs';
 import { dayState, qiblaDirection } from '@/features/prayer/prayerTimes';
 import { ringState } from '@/features/prayer/ringState';
-import { skyThemes } from '@/features/prayer/skyThemes';
 import { usePlace } from '@/features/prayer/useLocation';
 import { useNow } from '@/features/prayer/useNow';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -22,7 +21,7 @@ import { useTheme } from '@/theme/ThemeProvider';
 export default function VakitlerScreen() {
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
-  const { scheme } = useTheme();
+  const { scheme, colors } = useTheme();
   const now = useNow();
   const { place, status, refresh } = usePlace();
   const loadAlerts = usePrayerAlerts((s) => s.load);
@@ -61,15 +60,16 @@ export default function VakitlerScreen() {
     [defaultIndex],
   );
 
-  const sky = skyThemes[state.today[selected]!.key];
   const ring = ringState(state, selected, now);
   const heroH = Math.round(Math.min(480, Math.max(400, height * 0.53)));
   const qibla = Math.round(qiblaDirection(place));
+  // Halka, altındaki cami silüetine değmeyecek kadar büyür
+  const ringSize = Math.round(Math.min(210, Math.max(164, heroH - 240)));
 
   return (
     <ScrollView className="flex-1 bg-bg" contentContainerStyle={{ paddingBottom: 24 }} showsVerticalScrollIndicator={false}>
       <View style={{ height: heroH + insets.top }}>
-        <SkyBackdrop theme={sky} width={width} height={heroH + insets.top} />
+        <SkyBackdrop prayer={state.today[selected]!.key} width={width} height={heroH + insets.top} fadeTo={colors.bg} />
 
         <View style={{ paddingTop: insets.top + 8 }} className="flex-row items-center justify-between px-4">
           <Pressable
@@ -100,7 +100,7 @@ export default function VakitlerScreen() {
         </View>
 
         <View className="mt-4 items-center">
-          <CountdownRing ring={ring} disk={sky.disk} knobStroke={sky.mid} />
+          <CountdownRing ring={ring} size={ringSize} />
         </View>
       </View>
 
