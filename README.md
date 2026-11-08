@@ -63,7 +63,7 @@ Renkler Tailwind sınıfı olarak kullanılır ve açık/koyu temada kendiliğin
 | `text-label` | altın etiket |
 | `bg-panel`, `text-on-panel`, `text-panel-muted`, `text-panel-accent` | vurgulu kutu |
 | `font-quran` | Arapça metin (Amiri Quran) |
-| `font-sans` / `font-medium` / `font-semibold` / `font-bold` | Rubik |
+| `font-sans` / `font-medium` / `font-semibold` / `font-bold` | Poppins |
 
 Düz renk gereken yerlerde (SVG, tab bar): `const { colors } = useTheme();`
 

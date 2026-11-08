@@ -19,11 +19,11 @@ module.exports = {
       colors,
       fontFamily: {
         // React Native'de her ağırlık ayrı bir font dosyası
-        sans: ['Rubik_400Regular'],
-        light: ['Rubik_300Light'],
-        medium: ['Rubik_500Medium'],
-        semibold: ['Rubik_600SemiBold'],
-        bold: ['Rubik_700Bold'],
+        sans: ['Poppins_400Regular'],
+        light: ['Poppins_300Light'],
+        medium: ['Poppins_500Medium'],
+        semibold: ['Poppins_600SemiBold'],
+        bold: ['Poppins_700Bold'],
         quran: ['AmiriQuran_400Regular'],
       },
       borderRadius: {
