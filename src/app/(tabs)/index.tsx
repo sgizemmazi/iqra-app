@@ -1,11 +1,127 @@
-import { ComingSoon } from '@/components/ComingSoon';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
+import { useFocusEffect } from 'expo-router';
+import { setStatusBarStyle } from 'expo-status-bar';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Svg, { Circle, Path } from 'react-native-svg';
+
+import { DailyCards } from '@/features/home/DailyCards';
+import { CountdownRing } from '@/features/prayer/components/CountdownRing';
+import { PrayerCarousel } from '@/features/prayer/components/PrayerCarousel';
+import { SkyBackdrop } from '@/features/prayer/components/SkyBackdrop';
+import { formatDate } from '@/features/prayer/format';
+import { formatHijri } from '@/features/prayer/hijri';
+import { usePrayerAlerts } from '@/features/prayer/notificationPrefs';
+import { dayState, qiblaDirection } from '@/features/prayer/prayerTimes';
+import { ringState } from '@/features/prayer/ringState';
+import { skyThemes } from '@/features/prayer/skyThemes';
+import { usePlace } from '@/features/prayer/useLocation';
+import { useNow } from '@/features/prayer/useNow';
+import { useTheme } from '@/theme/ThemeProvider';
 
 export default function VakitlerScreen() {
+  const { width, height } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const { scheme } = useTheme();
+  const now = useNow();
+  const { place, status, refresh } = usePlace();
+  const loadAlerts = usePrayerAlerts((s) => s.load);
+
+  useEffect(() => {
+    loadAlerts();
+  }, [loadAlerts]);
+
+  // Gökyüzünün üstünde açık renk durum çubuğu; sekmeden çıkınca temaya dön
+  useFocusEffect(
+    useCallback(() => {
+      setStatusBarStyle('light');
+      return () => setStatusBarStyle(scheme === 'dark' ? 'light' : 'dark');
+    }, [scheme]),
+  );
+
+  // Vakit hesabını dakikada bir yenile, geri sayım her saniye akar
+  const minuteKey = `${place.latitude},${place.longitude},${now.getFullYear()}-${now.getMonth()}-${now.getDate()} ${now.getHours()}:${now.getMinutes()}`;
+  const state = useMemo(() => dayState(place, now), [minuteKey]);
+
+  // Varsayılan seçim: sıradaki vakit (yatsıdan sonra: yatsı)
+  const defaultIndex = state.nextIndex >= 0 ? state.nextIndex : state.currentIndex;
+  const [selected, setSelected] = useState(defaultIndex);
+  const [followDefault, setFollowDefault] = useState(true);
+
+  // Kullanıcı kaydırmadıysa, vakit girince seçimi de ilerlet
+  useEffect(() => {
+    if (followDefault) setSelected(defaultIndex);
+  }, [defaultIndex, followDefault]);
+
+  const onSelect = useCallback(
+    (i: number) => {
+      setSelected(i);
+      setFollowDefault(i === defaultIndex);
+    },
+    [defaultIndex],
+  );
+
+  const sky = skyThemes[state.today[selected]!.key];
+  const ring = ringState(state, selected, now);
+  const heroH = Math.round(Math.min(480, Math.max(400, height * 0.53)));
+  const qibla = Math.round(qiblaDirection(place));
+
   return (
-    <ComingSoon
-      title="Namaz Vakitleri"
-      step="Sıradaki adım"
-      subtitle="Gökyüzü vakte göre renk değiştiren ana sayfa: geri sayım halkası, vakit kartları, günün hadisi ve günün zikri."
-    />
+    <ScrollView className="flex-1 bg-bg" contentContainerStyle={{ paddingBottom: 24 }} showsVerticalScrollIndicator={false}>
+      <View style={{ height: heroH + insets.top }}>
+        <SkyBackdrop theme={sky} width={width} height={heroH + insets.top} />
+
+        <View style={{ paddingTop: insets.top + 8 }} className="flex-row items-center justify-between px-4">
+          <Pressable
+            onPress={refresh}
+            accessibilityRole="button"
+            accessibilityLabel={`Konum: ${place.label}. Konumu yenile`}
+            className="h-11 w-11 items-center justify-center">
+            <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+              <Path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" />
+              <Circle cx={12} cy={9.5} r={2.5} />
+            </Svg>
+          </Pressable>
+          <View className="flex-1 items-center gap-0.5">
+            <Text className="font-semibold text-lg text-white" numberOfLines={1}>
+              {status === 'loading' && place.source === 'default' ? 'Konum alınıyor…' : place.label}
+            </Text>
+            <Text className="font-medium text-xs text-white" numberOfLines={1}>
+              {formatDate(now)} · {formatHijri(now)}
+            </Text>
+          </View>
+          <View
+            accessible
+            accessibilityLabel={`Kıble yönü ${qibla} derece`}
+            className="h-11 min-w-11 items-center justify-center rounded-[14px] bg-white/20 px-2">
+            <Text className="font-medium text-[10px] text-white">Kıble</Text>
+            <Text className="font-semibold text-[13px] text-white">{qibla}°</Text>
+          </View>
+        </View>
+
+        <View className="mt-4 items-center">
+          <CountdownRing ring={ring} disk={sky.disk} knobStroke={sky.mid} />
+        </View>
+      </View>
+
+      <View style={{ marginTop: -82 }}>
+        <PrayerCarousel
+          prayers={state.today}
+          selected={selected}
+          currentIndex={state.currentIndex}
+          nextIndex={state.nextIndex}
+          width={width}
+          onSelect={onSelect}
+        />
+      </View>
+
+      {status === 'denied' && (
+        <Text className="mx-5 -mt-2 mb-3 font-sans text-xs text-muted">
+          Konum izni verilmediği için İstanbul vakitleri gösteriliyor. İzni Ayarlar’dan açabilirsin.
+        </Text>
+      )}
+
+      <DailyCards date={now} />
+    </ScrollView>
   );
 }

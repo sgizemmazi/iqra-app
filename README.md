@@ -38,6 +38,18 @@ legacy-web/            Önceki Vite/React web sürümü: içerik ve veriler (sur
 Planlanan klasörler: `src/services/` adapterlar, `src/content/` doğrulanmış editöryal içerik, `src/database/` local-first veri erişimi.
 Native widget'lar Expo Go'da çalışmaz; development build ve native extension gerekir.
 
+## Namaz vakitleri
+
+Vakitler cihazda, Diyanet'in yöntemiyle hesaplanır (`adhan`, "Turkey" ayarı); internet gerekmez.
+Diyanet'in yayınladığı tablolarla en fazla ±1 dakika fark vardır (testlerde kontrol ediliyor).
+Hicrî tarih astronomik yeni ay hesabıyla bulunur; Diyanet tarihleriyle test edilmiştir,
+ay başına çok yakın günlerde ±1 gün fark çıkabilir.
+
+- `src/features/prayer/prayerTimes.ts`: vakit hesabı, şu anki / sıradaki vakit
+- `src/features/prayer/hijri.ts`: Hicrî tarih
+- `src/features/prayer/useLocation.ts`: konum (izin yoksa İstanbul), son konum önbelleği
+- `src/features/prayer/notificationPrefs.ts`: zil tercihleri (bildirim zamanlaması sıradaki adım)
+
 ## Tema kullanımı
 
 Renkler Tailwind sınıfı olarak kullanılır ve açık/koyu temada kendiliğinden değişir:
@@ -58,8 +70,9 @@ Düz renk gereken yerlerde (SVG, tab bar): `const { colors } = useTheme();`
 ## Yol haritası
 
 1. ✅ İskelet, tema, alt menü, karşılama ekranı
-2. ⏳ Vakitler (ana sayfa)
-3. Zikirmatik
-4. Hadisler
-5. Hafızlık
-6. Kur'an: mushaf ve sesli takip (en son)
+2. ✅ Vakitler (ana sayfa)
+3. ⏳ Ezan bildirimleri, şehir seçimi, Ayarlar
+4. Zikirmatik
+5. Hadisler
+6. Hafızlık
+7. Kur'an: mushaf ve sesli takip (en son)
