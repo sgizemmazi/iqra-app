@@ -1,65 +1,18 @@
-# Iqra App
+# IQRA Mobile
 
-Interactive Quran Learning Application built with React, TypeScript, and Vite.
+Türkiye odaklı, local-first İslami yaşam uygulaması. Bu dal Expo Router ve TypeScript strict mode ile çalışan mobil MVP altyapısını içerir.
 
-## Technologies
+## Başlatma
 
-- React 18
-- TypeScript
-- Vite
-- Tailwind CSS
-- shadcn/ui
-- React Router
-- Framer Motion
-
-## Getting Started
-
-### Prerequisites
-
-- Node.js (recommended: use [nvm](https://github.com/nvm-sh/nvm#installing-and-updating))
-- npm or yarn
-
-### Installation
-
-```sh
-# Clone the repository
-git clone https://github.com/sgizemmazi/iqra-app.git
-
-# Navigate to the project directory
-cd iqra-app
-
-# Install dependencies
+```bash
 npm install
-
-# Start the development server
-npm run dev
+npm start
+npm run typecheck
+npm test
 ```
 
-The application will be available at `http://localhost:8080`
+`.env.example` dosyasını `.env` olarak kopyalayın; yalnızca Supabase public URL ve anon anahtarını ekleyin. Service role anahtarı istemciye eklenmez.
 
-## Available Scripts
+## Mimari
 
-- `npm run dev` - Start development server
-- `npm run build` - Build for production
-- `npm run build:dev` - Build for development
-- `npm run preview` - Preview production build
-- `npm run lint` - Run ESLint
-- `npm test` - Run tests
-- `npm run test:watch` - Run tests in watch mode
-
-## Project Structure
-
-```
-iqra-app/
-├── src/
-│   ├── components/     # Reusable UI components
-│   ├── pages/         # Page components
-│   ├── lib/           # Utility functions
-│   └── main.tsx       # Application entry point
-├── public/            # Static assets
-└── index.html         # HTML template
-```
-
-## License
-
-This project is private and proprietary.
+`app/` Expo Router rotaları; `src/features/` ürün modülleri; `src/services/` adapterlar; `src/theme/` tasarım tokenları; `src/content/` doğrulanmış editöryal içerik; `src/database/` local-first veri erişimi içindir. Native widget’lar Expo Go’da çalışmaz; development build ve native extension gerekir.
