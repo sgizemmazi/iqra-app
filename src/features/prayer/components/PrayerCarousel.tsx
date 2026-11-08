@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef } from 'react';
 import {
   Animated,
   FlatList,
@@ -36,7 +36,15 @@ type Props = {
 };
 
 /** Yana kaydırılan vakit kartları. Ortadaki kart seçili vakittir. */
-export function PrayerCarousel({ prayers, selected, currentIndex, nextIndex, width, scrollX, onSelect }: Props) {
+export const PrayerCarousel = memo(function PrayerCarousel({
+  prayers,
+  selected,
+  currentIndex,
+  nextIndex,
+  width,
+  scrollX,
+  onSelect,
+}: Props) {
   const listRef = useRef<FlatList<PrayerTime>>(null);
   const lastIndex = useRef(selected);
   const side = (width - CARD_W) / 2;
@@ -90,27 +98,22 @@ export function PrayerCarousel({ prayers, selected, currentIndex, nextIndex, wid
       snapToAlignment="start"
       decelerationRate="fast"
       disableIntervalMomentum
-      onScrollEndDrag={(e) => {
-        // Hızsız bırakılırsa momentum başlamaz; hizalamayı biz yaparız
-        const v = e.nativeEvent.velocity?.x ?? 0;
-        if (Math.abs(v) < 0.05) settle(e.nativeEvent.contentOffset.x);
-      }}
+      // Yerel kaydırma zaten kartlara oturur; bu yalnızca nadir sapmaları düzeltir
       onMomentumScrollEnd={(e) => settle(e.nativeEvent.contentOffset.x)}
-      contentContainerStyle={{ paddingHorizontal: side, paddingTop: 22, paddingBottom: 24 }}
+      contentContainerStyle={{ paddingHorizontal: side, paddingTop: 4, paddingBottom: 24 }}
       getItemLayout={(_, index) => ({ length: STEP, offset: STEP * index, index })}
       contentOffset={{ x: selected * STEP, y: 0 }}
       onContentSizeChange={() => listRef.current?.scrollToOffset({ offset: lastIndex.current * STEP, animated: false })}
+      // Gökyüzü animasyonu telefonun ana iş parçacığında akar (JS'i beklemez)
       onScroll={Animated.event([{ nativeEvent: { contentOffset: { x: scrollX } } }], {
-        useNativeDriver: false,
+        useNativeDriver: Platform.OS !== 'web',
         listener: onScroll,
       })}
       scrollEventThrottle={16}
       style={{ flexGrow: 0 }}
       renderItem={({ item, index }) => (
         <PrayerCard
-          index={index}
           last={index === prayers.length - 1}
-          scrollX={scrollX}
           prayer={item}
           label={index === nextIndex ? 'Sıradaki vakit' : index === currentIndex ? 'Şu anki vakit' : item.ordinal}
           isSelected={index === selected}
@@ -119,20 +122,16 @@ export function PrayerCarousel({ prayers, selected, currentIndex, nextIndex, wid
       )}
     />
   );
-}
+});
 
 function PrayerCard({
-  index,
   last,
-  scrollX,
   prayer,
   label,
   isSelected,
   onPress,
 }: {
-  index: number;
   last: boolean;
-  scrollX: Animated.Value;
   prayer: PrayerTime;
   label: string;
   isSelected: boolean;
@@ -142,13 +141,8 @@ function PrayerCard({
   const off = usePrayerAlerts((s) => !!s.off[prayer.key]);
   const toggle = usePrayerAlerts((s) => s.toggle);
 
-  // Ortaya gelen kart yükselir, yandakiler hafifçe küçülüp aşağıda kalır
-  const range = [(index - 1) * STEP, index * STEP, (index + 1) * STEP];
-  const lift = scrollX.interpolate({ inputRange: range, outputRange: [10, -14, 10], extrapolate: 'clamp' });
-  const scale = scrollX.interpolate({ inputRange: range, outputRange: [0.94, 1, 0.94], extrapolate: 'clamp' });
-
   return (
-    <Animated.View style={{ marginRight: last ? 0 : GAP, transform: [{ translateY: lift }, { scale }] }}>
+    <View style={{ marginRight: last ? 0 : GAP }}>
     <Pressable
       onPress={isSelected ? undefined : onPress}
       accessibilityRole={isSelected ? undefined : 'button'}
@@ -180,7 +174,7 @@ function PrayerCard({
         {prayer.name} {formatClock(prayer.time)}
       </Text>
     </Pressable>
-    </Animated.View>
+    </View>
   );
 }
 

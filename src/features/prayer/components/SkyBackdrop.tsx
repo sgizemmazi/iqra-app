@@ -31,7 +31,7 @@ type Props = {
  * Güneş ve ay yörüngelerinde ilerleyip ufkun arkasına batar, yıldızlar küreyle döner,
  * gökyüzü ve silüet renkleri komşu vakitler arasında akar.
  */
-export function SkyBackdrop({ position, width, height, fadeTo }: Props) {
+export const SkyBackdrop = memo(function SkyBackdrop({ position, width, height, fadeTo }: Props) {
   const groundH = (width * 220) / 390;
   const horizonY = height - groundH * 0.45;
 
@@ -111,7 +111,7 @@ export function SkyBackdrop({ position, width, height, fadeTo }: Props) {
       </Svg>
     </View>
   );
-}
+});
 
 const ORB = 120; // güneş/ay kutusunun boyu (hale dahil)
 

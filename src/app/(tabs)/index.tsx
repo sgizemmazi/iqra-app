@@ -111,7 +111,7 @@ export default function VakitlerScreen() {
         </View>
       </View>
 
-      <View style={{ marginTop: -100 }}>
+      <View style={{ marginTop: -96 }}>
         <PrayerCarousel
           prayers={state.today}
           selected={selected}
