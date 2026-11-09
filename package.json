@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "main": "expo-router/entry",
   "dependencies": {
+    "@expo-google-fonts/noto-naskh-arabic": "^0.4.5",
     "@expo-google-fonts/scheherazade-new": "^0.4.3",
     "@expo-google-fonts/poppins": "^0.4.1",
     "@expo/metro-runtime": "~58.0.17",

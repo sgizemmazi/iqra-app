@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 
-import { PAGE_COUNT } from './data';
+import { PAGE_COUNT, type QuranScript } from './data';
 
 const KEY = 'iqra:quran';
 
@@ -14,6 +14,7 @@ type Saved = {
   bookmarks: number[];
   fontSize: number;
   mode: ReaderMode;
+  script: QuranScript;
 };
 
 type State = Saved & {
@@ -23,9 +24,10 @@ type State = Saved & {
   toggleBookmark: (page: number) => void;
   setFontSize: (size: number) => void;
   setMode: (mode: ReaderMode) => void;
+  setScript: (script: QuranScript) => void;
 };
 
-const DEFAULTS: Saved = { lastPage: null, furthestPage: 0, bookmarks: [], fontSize: 30, mode: 'mushaf' };
+const DEFAULTS: Saved = { lastPage: null, furthestPage: 0, bookmarks: [], fontSize: 30, mode: 'mushaf', script: 'bilgisayar' };
 export const FONT_MIN = 22;
 export const FONT_MAX = 44;
 
@@ -33,8 +35,8 @@ let saveTimer: ReturnType<typeof setTimeout> | null = null;
 function persist(get: () => State) {
   if (saveTimer) clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
-    const { lastPage, furthestPage, bookmarks, fontSize, mode } = get();
-    AsyncStorage.setItem(KEY, JSON.stringify({ lastPage, furthestPage, bookmarks, fontSize, mode })).catch(() => undefined);
+    const { lastPage, furthestPage, bookmarks, fontSize, mode, script } = get();
+    AsyncStorage.setItem(KEY, JSON.stringify({ lastPage, furthestPage, bookmarks, fontSize, mode, script })).catch(() => undefined);
   }, 400);
 }
 
@@ -73,6 +75,10 @@ export const useQuranStore = create<State>((set, get) => ({
   },
   setMode: (mode) => {
     set({ mode });
+    persist(get);
+  },
+  setScript: (script) => {
+    set({ script });
     persist(get);
   },
 }));

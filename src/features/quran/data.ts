@@ -113,3 +113,20 @@ export function arabicNumber(n: number): string {
 }
 
 export const BISMILLAH = 'بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ';
+
+/** Mushaf yazı stili: sade bilgisayar hattı veya Osmanî (Medine) imlâsı. */
+export type QuranScript = 'bilgisayar' | 'osmani';
+
+const SIMPLE_MAP: Record<string, string> = {
+  '\u06E1': '\u0652', // küçük hâ başı → sükûn
+  '\u0671': '\u0627', // elif-i vasl → elif
+  '\u08F0': '\u064B', // açık tenvinler → tenvin
+  '\u08F1': '\u064C',
+  '\u08F2': '\u064D',
+};
+const SIMPLE_RE = /[\u06E1\u0671\u08F0-\u08F2]|[\u06DF\u06E0\u06E2\u06E8\u06EA\u06EB\u06ED]/g;
+
+/** Osmanî imlâ işaretlerini bilgisayar hattı görünümüne sadeleştirir (harfler ve harekeler korunur). */
+export function simplifyScript(text: string): string {
+  return text.replace(SIMPLE_RE, (c) => SIMPLE_MAP[c] ?? '');
+}

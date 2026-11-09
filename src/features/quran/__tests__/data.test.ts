@@ -64,3 +64,11 @@ describe('Kur\'an verisi', () => {
     expect(quranText()[globalIndex(2, 1)]).toBe('الٓمٓ');
   });
 });
+
+describe('simplifyScript', () => {
+  it('Osmanî işaretleri bilgisayar hattına çevirir', () => {
+    const { simplifyScript } = require('../data') as typeof import('../data');
+    expect(simplifyScript('ٱلۡحَمۡدُ')).toBe('الْحَمْدُ');
+    expect(simplifyScript('هُد\u08F0ى')).toBe('هُدًى');
+  });
+});

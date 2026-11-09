@@ -30,6 +30,8 @@ export default function MushafScreen() {
   const mode = useQuranStore((s) => s.mode);
   const setMode = useQuranStore((s) => s.setMode);
   const fontSize = useQuranStore((s) => s.fontSize);
+  const script = useQuranStore((s) => s.script);
+  const setScript = useQuranStore((s) => s.setScript);
   const setFontSize = useQuranStore((s) => s.setFontSize);
 
   const [page, setCurrent] = useState(startPage);
@@ -56,8 +58,8 @@ export default function MushafScreen() {
   const surah = SURAHS[first.surah - 1]!;
   const bookmarked = bookmarks.includes(page);
   const renderItem = useCallback(
-    ({ item }: { item: number }) => <MushafPage page={item} mode={mode} fontSize={fontSize} width={width} height={listH} />,
-    [mode, fontSize, width, listH],
+    ({ item }: { item: number }) => <MushafPage page={item} mode={mode} fontSize={fontSize} width={width} height={listH} script={script} />,
+    [mode, fontSize, width, listH, script],
   );
   const getItemLayout = useMemo(
     () => (_: unknown, index: number) => ({ length: width, offset: width * index, index }),
@@ -95,7 +97,22 @@ export default function MushafScreen() {
       </View>
 
       {settingsOpen && (
-        <View className="mx-3 mb-2 flex-row items-center gap-3 rounded-2xl border border-border bg-surface p-2">
+        <View className="mx-3 mb-2 gap-2 rounded-2xl border border-border bg-surface p-2">
+          <View accessibilityRole="tablist" className="flex-row gap-1 rounded-xl bg-divider p-1">
+            {(['bilgisayar', 'osmani'] as const).map((sc) => (
+              <Pressable
+                key={sc}
+                onPress={() => setScript(sc)}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: script === sc }}
+                className={`min-h-9 flex-1 items-center justify-center rounded-lg ${script === sc ? 'bg-surface' : ''}`}>
+                <Text className={`text-sm ${script === sc ? 'font-semibold text-text' : 'font-medium text-muted'}`}>
+                  {sc === 'bilgisayar' ? 'Bilgisayar hattı' : 'Osmanî hat'}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
+          <View className="flex-row items-center gap-3">
           <View accessibilityRole="tablist" className="flex-1 flex-row gap-1 rounded-xl bg-divider p-1">
             {(['mushaf', 'meal'] as const).map((m) => (
               <Pressable
@@ -128,6 +145,7 @@ export default function MushafScreen() {
               <Text className="font-semibold text-lg text-text">A+</Text>
             </Pressable>
           </View>
+          </View>
         </View>
       )}
 
@@ -147,7 +165,7 @@ export default function MushafScreen() {
         removeClippedSubviews
         onViewableItemsChanged={onViewable}
         viewabilityConfig={{ itemVisiblePercentThreshold: 60 }}
-        extraData={`${mode}-${fontSize}-${listH}`}
+        extraData={`${mode}-${fontSize}-${listH}-${script}`}
         onLayout={(e) => setListH(Math.round(e.nativeEvent.layout.height))}
         renderItem={renderItem}
         style={{ flex: 1 }}
