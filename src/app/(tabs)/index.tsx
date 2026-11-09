@@ -6,7 +6,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Path } from 'react-native-svg';
 
 import { useTabBarSpace } from '@/components/FloatingTabBar';
+import { ContinueCards } from '@/features/home/ContinueCards';
 import { DailyCards } from '@/features/home/DailyCards';
+import { PrayerTracker } from '@/features/home/PrayerTracker';
+import { UpcomingDayCard } from '@/features/home/UpcomingDayCard';
 import { CountdownRing } from '@/features/prayer/components/CountdownRing';
 import { CARD_STEP, PrayerCarousel } from '@/features/prayer/components/PrayerCarousel';
 import { SkyBackdrop } from '@/features/prayer/components/SkyBackdrop';
@@ -133,7 +136,12 @@ export default function VakitlerScreen() {
         </Text>
       )}
 
-      <DailyCards date={now} />
+      <View className="gap-[22px] px-4 pt-1">
+        <PrayerTracker today={state.today} now={now} />
+        <ContinueCards />
+        <UpcomingDayCard today={now} />
+        <DailyCards date={now} noon={state.today[2]!.time} />
+      </View>
     </ScrollView>
   );
 }
