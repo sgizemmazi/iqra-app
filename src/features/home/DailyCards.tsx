@@ -47,7 +47,7 @@ export const DailyCards = memo(function DailyCards({ date, noon }: { date: Date;
         </View>
 
         <Pressable
-          onPress={() => router.push('/zikir')}
+          onPress={() => router.push({ pathname: '/zikir', params: { z: dhikr.id } })}
           accessibilityRole="link"
           accessibilityLabel={`Günün zikri: ${dhikr.name}, hedef ${dhikr.target}. Zikre başla`}
           className="flex-1 gap-1 rounded-card bg-panel p-3.5 active:opacity-90">
