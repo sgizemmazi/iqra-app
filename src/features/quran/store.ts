@@ -25,9 +25,9 @@ type State = Saved & {
   setMode: (mode: ReaderMode) => void;
 };
 
-const DEFAULTS: Saved = { lastPage: null, furthestPage: 0, bookmarks: [], fontSize: 24, mode: 'mushaf' };
-export const FONT_MIN = 18;
-export const FONT_MAX = 34;
+const DEFAULTS: Saved = { lastPage: null, furthestPage: 0, bookmarks: [], fontSize: 30, mode: 'mushaf' };
+export const FONT_MIN = 22;
+export const FONT_MAX = 44;
 
 let saveTimer: ReturnType<typeof setTimeout> | null = null;
 function persist(get: () => State) {
@@ -51,6 +51,9 @@ export const useQuranStore = create<State>((set, get) => ({
     } catch {
       // bozuk kayıt
     }
+    // eski varsayılan (Amiri 24) → yeni yazı tipine göre büyüt
+    if (typeof saved.fontSize === 'number' && saved.fontSize < FONT_MIN) saved.fontSize = DEFAULTS.fontSize;
+    if (saved.fontSize === 24) saved.fontSize = DEFAULTS.fontSize;
     set({ ...DEFAULTS, ...saved, loaded: true });
   },
   setPage: (page) => {

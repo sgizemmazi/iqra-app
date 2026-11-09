@@ -24,7 +24,8 @@ module.exports = {
         medium: ['Poppins_500Medium'],
         semibold: ['Poppins_600SemiBold'],
         bold: ['Poppins_700Bold'],
-        quran: ['AmiriQuran_400Regular'],
+        quran: ['ScheherazadeNew_400Regular'],
+        'quran-medium': ['ScheherazadeNew_500Medium'],
       },
       borderRadius: {
         card: '20px',

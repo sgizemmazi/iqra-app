@@ -43,7 +43,7 @@ export const MushafPage = memo(function MushafPage({ page, mode, fontSize, width
   const blocks = useMemo(() => buildBlocks(page), [page]);
   const [start] = pageRange(page);
   const juz = juzOf(start);
-  const lineHeight = Math.round(fontSize * 2.05);
+  const lineHeight = Math.round(fontSize * 1.8);
 
   return (
     <View style={height ? { width, height } : { width }} className="flex-1 px-3 pb-3">
@@ -63,7 +63,7 @@ export const MushafPage = memo(function MushafPage({ page, mode, fontSize, width
               if (b.kind === 'header') return <SurahHeader key={`h${b.surah}`} surah={b.surah} />;
               if (b.kind === 'bismillah')
                 return (
-                  <Text key={`b${k}`} accessibilityLabel="Besmele" className="text-center font-quran text-text" style={{ fontSize: fontSize * 0.95, lineHeight }}>
+                  <Text key={`b${k}`} accessibilityLabel="Besmele" className="text-center font-quran-medium text-text" style={{ fontSize: Math.round(fontSize * 1.15), lineHeight: Math.round(fontSize * 2), paddingVertical: 4 }}>
                     {BISMILLAH}
                   </Text>
                 );
@@ -105,7 +105,7 @@ function SurahHeader({ surah }: { surah: number }) {
       accessibilityLabel={`${s.tr} Sûresi, ${s.ayahs} ayet, ${s.type}`}
       className="my-1 items-center rounded-xl bg-accent-soft py-1.5"
       style={{ borderWidth: 1.5, borderColor: GOLD }}>
-      <Text className="font-quran text-[22px] leading-10 text-arabic">سُورَةُ {s.ar}</Text>
+      <Text className="font-quran-medium text-[26px] leading-[46px] text-arabic">سُورَةُ {s.ar}</Text>
       <Text className="font-medium text-[11px] text-muted">
         {s.tr} · {s.ayahs} ayet · {s.type}
       </Text>
