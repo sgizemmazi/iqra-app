@@ -29,7 +29,16 @@ export function CountdownRing({ ring, size = 210 }: Props) {
   const textOpacity = useRef(new Animated.Value(1)).current;
   const lastTop = useRef(ring.top);
 
+  // Saniyelik ilerleme anında yazılır; yalnızca başka vakit seçilince (büyük sıçrama) akar.
+  // Böylece halka sürekli animasyon çalıştırıp kaydırmayı yavaşlatmaz.
+  const shown = useRef(ring.progress);
   useEffect(() => {
+    const jump = Math.abs(ring.progress - shown.current) > 0.02;
+    shown.current = ring.progress;
+    if (!jump) {
+      progress.setValue(ring.progress);
+      return;
+    }
     Animated.timing(progress, {
       toValue: ring.progress,
       duration: 650,

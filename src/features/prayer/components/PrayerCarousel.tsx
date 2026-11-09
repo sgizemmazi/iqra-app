@@ -50,6 +50,7 @@ export const PrayerCarousel = memo(function PrayerCarousel({
   const side = (width - CARD_W) / 2;
   const offsets = useMemo(() => prayers.map((_, i) => i * STEP), [prayers]);
   const settleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const passedIndex = useRef(selected);
 
   /** Bırakıldığında kart her zaman tam ortaya oturur. */
   const settle = useCallback(
@@ -64,25 +65,28 @@ export const PrayerCarousel = memo(function PrayerCarousel({
   useEffect(() => {
     if (lastIndex.current !== selected) {
       lastIndex.current = selected;
+      passedIndex.current = selected;
       listRef.current?.scrollToOffset({ offset: selected * STEP, animated: true });
     }
   }, [selected]);
 
   const onScroll = useCallback(
     (e: NativeSyntheticEvent<NativeScrollEvent>) => {
-      const i = Math.round(e.nativeEvent.contentOffset.x / STEP);
-      const clamped = Math.max(0, Math.min(prayers.length - 1, i));
-      if (clamped !== lastIndex.current) {
-        lastIndex.current = clamped;
+      const x = e.nativeEvent.contentOffset.x;
+      const clamped = Math.max(0, Math.min(prayers.length - 1, Math.round(x / STEP)));
+      // Kart değişince yalnızca titreşim; ağır durum güncellemesi kaydırma bitince
+      if (clamped !== passedIndex.current) {
+        passedIndex.current = clamped;
         Haptics.selectionAsync().catch(() => undefined);
-        onSelect(clamped);
       }
-      // Web'de momentum olayı yok: kaydırma durunca hizala
-      if (Platform.OS === 'web') {
-        const x = e.nativeEvent.contentOffset.x;
-        if (settleTimer.current) clearTimeout(settleTimer.current);
-        settleTimer.current = setTimeout(() => settle(x), 140);
-      }
+      if (settleTimer.current) clearTimeout(settleTimer.current);
+      settleTimer.current = setTimeout(() => {
+        if (Platform.OS === 'web') settle(x);
+        if (clamped !== lastIndex.current) {
+          lastIndex.current = clamped;
+          onSelect(clamped);
+        }
+      }, 140);
     },
     [onSelect, prayers.length, settle],
   );

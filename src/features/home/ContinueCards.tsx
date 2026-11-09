@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { router, type Href } from 'expo-router';
 import Svg, { Path } from 'react-native-svg';
@@ -8,7 +9,7 @@ import { useTheme } from '@/theme/ThemeProvider';
  * "Kaldığın yerden": Kur'an ve hafızlık. Bu sayfalar yazılınca son okunan sayfa
  * ve günün dersi buraya bağlanacak; şimdilik başlangıç durumu gösterilir.
  */
-export function ContinueCards() {
+export const ContinueCards = memo(function ContinueCards() {
   const { colors } = useTheme();
   return (
     <View className="gap-2.5">
@@ -47,7 +48,7 @@ export function ContinueCards() {
       </View>
     </View>
   );
-}
+});
 
 function ContinueCard({
   href,

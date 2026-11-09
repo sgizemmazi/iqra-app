@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import Svg, { Circle, Path } from 'react-native-svg';
@@ -10,7 +11,7 @@ import { FridayCard } from './FridayCard';
 const shadow = { shadowColor: '#14200E', shadowOpacity: 0.06, shadowRadius: 16, shadowOffset: { width: 0, height: 4 }, elevation: 2 };
 
 /** "Bugün için": (Cuma kartı) · günün ayeti · esmâ + zikir · günün hadisi */
-export function DailyCards({ date, noon }: { date: Date; noon: Date }) {
+export const DailyCards = memo(function DailyCards({ date, noon }: { date: Date; noon: Date }) {
   const { colors } = useTheme();
   const verse = pickForDay(verses, date);
   const name = pickForDay(names, date);
@@ -78,7 +79,7 @@ export function DailyCards({ date, noon }: { date: Date; noon: Date }) {
       </View>
     </View>
   );
-}
+});
 
 function MoreLink({ label, onPress, color }: { label: string; onPress: () => void; color: string }) {
   return (

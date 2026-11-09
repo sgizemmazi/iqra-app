@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
@@ -11,7 +12,7 @@ const HICRI_AYLAR = [
 ];
 
 /** Yaklaşan kandil / bayram ve kalan gün. */
-export function UpcomingDayCard({ today }: { today: Date }) {
+export const UpcomingDayCard = memo(function UpcomingDayCard({ today }: { today: Date }) {
   const next = nextReligiousDay(today);
   if (!next) return null;
 
@@ -49,7 +50,7 @@ export function UpcomingDayCard({ today }: { today: Date }) {
       </View>
     </View>
   );
-}
+});
 
 /** Kartta kısa ad: "Üç Ayların Başlangıcı" → "Üç Aylar" */
 function shortName(name: string): string {

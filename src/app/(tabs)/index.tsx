@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import { Link, router, useFocusEffect } from 'expo-router';
 import { setStatusBarStyle } from 'expo-status-bar';
@@ -16,7 +16,7 @@ import { SkyBackdrop } from '@/features/prayer/components/SkyBackdrop';
 import { formatDate } from '@/features/prayer/format';
 import { formatHijri } from '@/features/prayer/hijri';
 import { usePrayerAlerts } from '@/features/prayer/notificationPrefs';
-import { dayState, qiblaDirection } from '@/features/prayer/prayerTimes';
+import { dayState, qiblaDirection, type DayState } from '@/features/prayer/prayerTimes';
 import { ringState } from '@/features/prayer/ringState';
 import { usePlace } from '@/features/prayer/useLocation';
 import { useNow } from '@/features/prayer/useNow';
@@ -27,7 +27,8 @@ export default function VakitlerScreen() {
   const insets = useSafeAreaInsets();
   const tabBarSpace = useTabBarSpace();
   const { scheme, colors } = useTheme();
-  const now = useNow();
+  // Sayfa yalnızca 15 sn'de bir yenilenir; saniyelik geri sayım sadece halkanın içinde akar
+  const now = useNow(15_000);
   const { place, status } = usePlace();
   const loadAlerts = usePrayerAlerts((s) => s.load);
 
@@ -72,7 +73,6 @@ export default function VakitlerScreen() {
     [defaultIndex],
   );
 
-  const ring = ringState(state, selected, now);
   const heroH = Math.round(Math.min(480, Math.max(400, height * 0.53)));
   const qibla = Math.round(qiblaDirection(place));
   // Halka, altındaki cami silüetine değmeyecek kadar büyür
@@ -81,7 +81,7 @@ export default function VakitlerScreen() {
   return (
     <ScrollView className="flex-1 bg-bg" contentContainerStyle={{ paddingBottom: tabBarSpace }} showsVerticalScrollIndicator={false}>
       <View style={{ height: heroH + insets.top }}>
-        <SkyBackdrop position={position} width={width} height={heroH + insets.top} fadeTo={colors.bg} />
+        <SkyBackdrop position={position} around={selected} width={width} height={heroH + insets.top} fadeTo={colors.bg} />
 
         <View style={{ paddingTop: insets.top + 8 }} className="flex-row items-center justify-between px-4">
           <Pressable
@@ -114,7 +114,7 @@ export default function VakitlerScreen() {
         </View>
 
         <View className="mt-4 items-center">
-          <CountdownRing ring={ring} size={ringSize} />
+          <LiveRing state={state} selected={selected} size={ringSize} />
         </View>
       </View>
 
@@ -136,12 +136,27 @@ export default function VakitlerScreen() {
         </Text>
       )}
 
-      <View className="gap-[22px] px-4 pt-1">
-        <PrayerTracker today={state.today} now={now} />
-        <ContinueCards />
-        <UpcomingDayCard today={now} />
-        <DailyCards date={now} noon={state.today[2]!.time} />
-      </View>
+      <HomeSections state={state} now={now} />
     </ScrollView>
   );
 }
+
+/** Halka kendi saniyelik saatiyle çalışır: sayfanın geri kalanı her saniye yeniden çizilmez. */
+const LiveRing = memo(function LiveRing({ state, selected, size }: { state: DayState; selected: number; size: number }) {
+  const now = useNow(1000);
+  return <CountdownRing ring={ringState(state, selected, now)} size={size} />;
+});
+
+/** Alt bölümler: yalnızca vakit durumu ya da gün değişince yeniden çizilir (kaydırırken değil). */
+const HomeSections = memo(function HomeSections({ state, now }: { state: DayState; now: Date }) {
+  const dayKey = `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}`;
+  const day = useMemo(() => new Date(now), [dayKey]);
+  return (
+    <View className="gap-[22px] px-4 pt-1">
+      <PrayerTracker today={state.today} now={now} />
+      <ContinueCards />
+      <UpcomingDayCard today={day} />
+      <DailyCards date={day} noon={state.today[2]!.time} />
+    </View>
+  );
+});
