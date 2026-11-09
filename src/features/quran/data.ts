@@ -126,7 +126,31 @@ const SIMPLE_MAP: Record<string, string> = {
 };
 const SIMPLE_RE = /[\u06E1\u0671\u08F0-\u08F2]|[\u06DF\u06E0\u06E2\u06E8\u06EA\u06EB\u06ED]/g;
 
-/** Osmanî imlâ işaretlerini bilgisayar hattı görünümüne sadeleştirir (harfler ve harekeler korunur). */
+/**
+ * Osmanî imlâyı Türkiye'deki bilgisayar hattı mushaflarının görünümüne çevirir:
+ * sade sükûn ve tenvin, hemzesiz elif (اِنَّ ، اَلَمْ) ve lafza-i celâlde üstün elif (اللّٰهِ).
+ */
 export function simplifyScript(text: string): string {
-  return text.replace(SIMPLE_RE, (c) => SIMPLE_MAP[c] ?? '');
+  return text
+    .replace(SIMPLE_RE, (c) => SIMPLE_MAP[c] ?? '')
+    .replace(/[\u0623\u0625]/g, '\u0627')
+    .replace(/\u0644\u0644(?:\u0651\u064E?|\u064E\u0651)\u0647/g, '\u0644\u0644\u0651\u0670\u0647');
+}
+
+/** Lafza-i celâli (Allah, lillâh, billâh, Allâhümme…) ayırır; renklendirmek için parçalar döner. */
+export function splitAllah(text: string): { t: string; allah: boolean }[] {
+  const out: { t: string; allah: boolean }[] = [];
+  let last = 0;
+  for (const m of text.matchAll(/\S*\u0644\u0644\u0651\u0670\u0647\S*/g)) {
+    if (m.index! > last) out.push({ t: text.slice(last, m.index), allah: false });
+    out.push({ t: m[0], allah: true });
+    last = m.index! + m[0].length;
+  }
+  if (last < text.length) out.push({ t: text.slice(last), allah: false });
+  return out;
+}
+
+/** Bilgisayar hattında keşideli besmele: بِسْــــمِ … (n: uzatma sayısı) */
+export function stretchedBismillah(n: number): string {
+  return `بِسْ${'\u0640'.repeat(Math.max(1, n))}مِ اللّٰهِ الرَّحْمٰنِ الرَّحِيمِ`;
 }

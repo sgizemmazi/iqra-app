@@ -3,10 +3,14 @@ import { ScrollView, Text, View } from 'react-native';
 
 import { useTheme } from '@/theme/ThemeProvider';
 
-import { arabicNumber, BISMILLAH, juzOf, locate, pageRange, quranMeal, quranText, simplifyScript, SURAHS, type QuranScript } from '../data';
+import { arabicNumber, BISMILLAH, juzOf, locate, pageRange, quranMeal, quranText, simplifyScript, splitAllah, stretchedBismillah, SURAHS, type QuranScript } from '../data';
 import type { ReaderMode } from '../store';
 
 const GOLD = '#B08A3E';
+/** Bilgisayar hattı mushaflarındaki turuncu ayet gülü ve lafza-i celâl rengi */
+const ROSE = '#D9822B';
+const ALLAH_LIGHT = '#C2255C';
+const ALLAH_DARK = '#F783AC';
 
 type Block =
   | { kind: 'header'; surah: number }
@@ -39,12 +43,16 @@ type Props = { page: number; mode: ReaderMode; fontSize: number; width: number; 
 
 /** Tek mushaf sayfası: Medine mushafının sayfa bölümüne göre ayetler, sûre başlıkları ve besmele. */
 export const MushafPage = memo(function MushafPage({ page, mode, fontSize: baseSize, width, height, script }: Props) {
-  const { colors } = useTheme();
+  const { colors, scheme } = useTheme();
+  const allahColor = scheme === 'dark' ? ALLAH_DARK : ALLAH_LIGHT;
   const blocks = useMemo(() => buildBlocks(page, script), [page, script]);
   const pc = script === 'bilgisayar';
   // Naskh aynı punto değerinde daha iri görünür; görsel boyutu eşitle
   const fontSize = pc ? Math.round(baseSize * 0.87) : baseSize;
   const font = pc ? 'font-naskh' : 'font-quran';
+  // Keşideli besmele sayfa genişliğini doldursun (Noto Naskh ölçüleri: metin ≈5.6em, keşide ≈0.4em)
+  const bisSize = Math.round(fontSize * 0.95);
+  const bisStretch = Math.min(40, Math.max(2, Math.floor(((width - 60) * 0.92 - bisSize * 5.6) / (bisSize * 0.4))));
   const [start] = pageRange(page);
   const juz = juzOf(start);
   const lineHeight = Math.round(fontSize * (pc ? 2 : 1.8));
@@ -67,8 +75,14 @@ export const MushafPage = memo(function MushafPage({ page, mode, fontSize: baseS
               if (b.kind === 'header') return <SurahHeader key={`h${b.surah}`} surah={b.surah} />;
               if (b.kind === 'bismillah')
                 return (
-                  <Text key={`b${k}`} accessibilityLabel="Besmele" className={`text-center ${pc ? 'font-naskh-medium' : 'font-quran-medium'} text-text`} style={{ fontSize: Math.round(fontSize * 1.15), lineHeight: Math.round(fontSize * 2.1), paddingVertical: 4 }}>
-                    {pc ? simplifyScript(BISMILLAH) : BISMILLAH}
+                  <Text
+                    key={`b${k}`}
+                    accessibilityLabel="Besmele"
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                    className={`text-center ${pc ? 'font-naskh-medium' : 'font-quran-medium'} text-text`}
+                    style={{ fontSize: bisSize, lineHeight: Math.round(fontSize * 2.1), paddingVertical: 4 }}>
+                    {pc ? stretchedBismillah(bisStretch) : BISMILLAH}
                   </Text>
                 );
               return mode === 'mushaf' ? (
@@ -79,13 +93,13 @@ export const MushafPage = memo(function MushafPage({ page, mode, fontSize: baseS
                   style={{ fontSize, lineHeight, textAlign: 'justify', writingDirection: 'rtl' }}>
                   {b.items.map((it) => (
                     <Text key={it.index}>
-                      {it.text}
-                      <Text className="font-quran" style={{ color: GOLD }}>{` ﴿${arabicNumber(it.ayah)}﴾ `}</Text>
+                      <AyahText text={it.text} pc={pc} allahColor={allahColor} />
+                      <AyahMark ayah={it.ayah} pc={pc} />
                     </Text>
                   ))}
                 </Text>
               ) : (
-                <MealList key={`m${k}`} items={b.items} font={font} fontSize={fontSize} lineHeight={lineHeight} dividerColor={colors.divider} />
+                <MealList key={`m${k}`} items={b.items} pc={pc} allahColor={allahColor} font={font} fontSize={fontSize} lineHeight={lineHeight} dividerColor={colors.divider} />
               );
             })}
           </ScrollView>
@@ -120,11 +134,15 @@ function SurahHeader({ surah }: { surah: number }) {
 /** Meal görünümü: her ayetin altında Diyanet meali; birlikte çevrilen ayetler tek paragrafta. */
 function MealList({
   items,
+  pc,
+  allahColor,
   font,
   fontSize,
   lineHeight,
   dividerColor,
 }: {
+  pc: boolean;
+  allahColor: string;
   font: string;
   items: { index: number; ayah: number; text: string }[];
   fontSize: number;
@@ -143,8 +161,8 @@ function MealList({
         return (
           <View key={it.index} className="gap-2 py-3" style={{ borderTopWidth: k === 0 ? 0 : 1, borderColor: dividerColor }}>
             <Text className={`${font} text-text`} style={{ fontSize, lineHeight, textAlign: 'right', writingDirection: 'rtl' }}>
-              {it.text}
-              <Text className="font-quran" style={{ color: GOLD }}>{` ﴿${arabicNumber(it.ayah)}﴾`}</Text>
+              <AyahText text={it.text} pc={pc} allahColor={allahColor} />
+              <AyahMark ayah={it.ayah} pc={pc} />
             </Text>
             {t !== '' && (
               <Text className="font-sans text-[15px] leading-6 text-text">
@@ -156,5 +174,32 @@ function MealList({
         );
       })}
     </View>
+  );
+}
+
+/** Ayet metni; bilgisayar hattında lafza-i celâl renkli. */
+function AyahText({ text, pc, allahColor }: { text: string; pc: boolean; allahColor: string }) {
+  if (!pc) return <>{text}</>;
+  return (
+    <>
+      {splitAllah(text).map((p, i) =>
+        p.allah ? (
+          <Text key={i} style={{ color: allahColor }}>
+            {p.t}
+          </Text>
+        ) : (
+          p.t
+        ),
+      )}
+    </>
+  );
+}
+
+/** Ayet sonu: bilgisayar hattında turuncu ayet gülü (۝), Osmanî'de altın ﴿n﴾. */
+function AyahMark({ ayah, pc }: { ayah: number; pc: boolean }) {
+  return pc ? (
+    <Text className="font-quran" style={{ color: ROSE }}>{` \u06DD${arabicNumber(ayah)} `}</Text>
+  ) : (
+    <Text className="font-quran" style={{ color: GOLD }}>{` ﴿${arabicNumber(ayah)}﴾ `}</Text>
   );
 }

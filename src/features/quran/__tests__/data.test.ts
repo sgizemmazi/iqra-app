@@ -70,5 +70,12 @@ describe('simplifyScript', () => {
     const { simplifyScript } = require('../data') as typeof import('../data');
     expect(simplifyScript('ٱلۡحَمۡدُ')).toBe('الْحَمْدُ');
     expect(simplifyScript('هُد\u08F0ى')).toBe('هُدًى');
+    expect(simplifyScript('إِنَّ')).toBe('اِنَّ');
+    expect(simplifyScript('ٱللَّهِ')).toBe('اللّٰهِ');
+  });
+  it('lafza-i celâli ayırır', () => {
+    const { splitAllah, simplifyScript } = require('../data') as typeof import('../data');
+    const parts = splitAllah(simplifyScript('خَتَمَ ٱللَّهُ عَلَىٰ'));
+    expect(parts.filter((p) => p.allah).map((p) => p.t)).toEqual(['اللّٰهُ']);
   });
 });
