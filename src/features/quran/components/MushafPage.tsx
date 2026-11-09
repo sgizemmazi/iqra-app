@@ -3,12 +3,16 @@ import { Platform, ScrollView, Text, View } from 'react-native';
 
 import { useTheme } from '@/theme/ThemeProvider';
 
+import { AyahRosette } from './AyahRosette';
+
 import { arabicNumber, BISMILLAH, juzOf, locate, pageRange, quranMeal, quranText, simplifyScript, splitAllah, stretchedBismillah, SURAHS, type QuranScript } from '../data';
 import type { ReaderMode } from '../store';
 
 const GOLD = '#B08A3E';
 /** Bilgisayar hattı mushaflarındaki turuncu ayet gülü ve lafza-i celâl rengi */
 const ROSE = '#D9822B';
+/** Vakıf (durak) işaretleri */
+const STOP = '#E03131';
 /** iOS iki yana yaslamada Arapçaya keşide ekliyor; harekeler kayıyor ve satır taşıyor → iOS'ta sağa yasla */
 const JUSTIFY = Platform.OS === 'ios' ? 'right' : 'justify';
 const ALLAH_LIGHT = '#C2255C';
@@ -184,8 +188,8 @@ function AyahText({ text, pc, allahColor }: { text: string; pc: boolean; allahCo
   return (
     <>
       {splitAllah(text).map((p, i) =>
-        p.allah ? (
-          <Text key={i} style={{ color: allahColor }}>
+        p.allah || p.stop ? (
+          <Text key={i} style={{ color: p.allah ? allahColor : STOP }}>
             {p.t}
           </Text>
         ) : (
@@ -201,7 +205,10 @@ function AyahMark({ ayah, pc, size, lineHeight }: { ayah: number; pc: boolean; s
   // Scheherazade daha yüksek; satırı itmesin diye biraz küçük
   const fs = Math.round(size * 0.85);
   return pc ? (
-    <Text className="font-quran" style={{ color: ROSE, fontSize: fs, lineHeight }}>{` \u06DD${arabicNumber(ayah)} `}</Text>
+    <Text>
+      {' '}
+      <AyahRosette ayah={ayah} size={Math.round(size * 1.05)} color={ROSE} />{' '}
+    </Text>
   ) : (
     <Text className="font-quran" style={{ color: GOLD, fontSize: fs, lineHeight }}>{` ﴿${arabicNumber(ayah)}﴾ `}</Text>
   );
