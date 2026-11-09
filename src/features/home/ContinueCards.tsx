@@ -6,20 +6,29 @@ import Svg, { Path } from 'react-native-svg';
 import { juzOf, locate, PAGE_COUNT, pageRange, SURAHS } from '@/features/quran/data';
 import { openPage } from '@/features/quran/navigation';
 import { useQuranStore } from '@/features/quran/store';
+import { dayKey } from '@/features/home/prayerLog';
+import { nextLesson, pageLabel } from '@/features/hifz/plan';
+import { useHifzStore } from '@/features/hifz/store';
 import { useTheme } from '@/theme/ThemeProvider';
 
 /**
- * "Kaldığın yerden": Kur'an (son okunan sayfa ve hatim ilerlemesi) ve hafızlık
- * (hafızlık sayfası yazılınca günün dersine bağlanacak).
+ * "Kaldığın yerden": Kur'an (son okunan sayfa ve hatim ilerlemesi) ve hafızlık (günün dersi).
  */
 export const ContinueCards = memo(function ContinueCards() {
   const { colors } = useTheme();
   const load = useQuranStore((s) => s.load);
   const lastPage = useQuranStore((s) => s.lastPage);
   const furthest = useQuranStore((s) => s.furthestPage);
+  const loadHifz = useHifzStore((s) => s.load);
+  const memorized = useHifzStore((s) => s.memorized);
+  const dailyNew = useHifzStore((s) => s.dailyNew);
+  const direction = useHifzStore((s) => s.direction);
+  const todayLesson = useHifzStore((s) => s.log[dayKey(new Date())]?.ders);
   useEffect(() => {
     load();
-  }, [load]);
+    loadHifz();
+  }, [load, loadHifz]);
+  const lessonPage = todayLesson?.[0] ?? nextLesson(new Set(memorized), dailyNew, direction)[0];
   const firstRef = locate(pageRange(lastPage ?? 1)[0]);
   const lastSurah = SURAHS[firstRef.surah - 1]!;
   const lastAyah = firstRef.ayah;
@@ -46,10 +55,10 @@ export const ContinueCards = memo(function ContinueCards() {
         <ContinueCard
           onPress={() => router.push('/hafizlik')}
           tag="HAFIZLIK"
-          title="Planını oluştur"
-          subtitle="Günlük ders ve tekrar"
-          progress={0}
-          progressLabel="0 / 604 sayfa"
+          title={memorized.length === 0 ? 'İlk dersin' : todayLesson?.length ? 'Ders tamam' : 'Bugünkü ders'}
+          subtitle={lessonPage ? pageLabel(lessonPage) : 'Hatim tamam'}
+          progress={memorized.length / PAGE_COUNT}
+          progressLabel={`${memorized.length} / ${PAGE_COUNT} sayfa`}
           iconBg="bg-label/15"
           icon={
             <Svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke={colors.label} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
