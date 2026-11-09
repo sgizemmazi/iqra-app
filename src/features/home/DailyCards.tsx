@@ -73,7 +73,7 @@ export const DailyCards = memo(function DailyCards({ date, noon }: { date: Date;
       <View accessibilityLabel="Günün hadisi" className="gap-1.5 rounded-card bg-surface px-4 py-3.5" style={shadow}>
         <View className="flex-row items-center justify-between">
           <Text className="font-semibold text-xs tracking-widest text-label">GÜNÜN HADİSİ</Text>
-          <MoreLink label="Devamı" onPress={() => router.push('/hadis')} color={colors.accent} />
+          <MoreLink label="Devamı" onPress={() => router.push({ pathname: '/hadisler/[id]', params: { id: hadith.id } })} color={colors.accent} />
         </View>
         <Text className="font-medium text-base leading-6 text-text">“{hadith.text}”</Text>
         <Text className="font-sans text-xs text-muted">{hadith.source}</Text>

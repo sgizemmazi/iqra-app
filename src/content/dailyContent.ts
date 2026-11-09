@@ -8,6 +8,9 @@ export type Hadith = {
   id: string;
   text: string;
   source: string;
+  /** Hadisin Arapça metni (yalnızca Hz. Peygamber'in sözü) */
+  arabic?: string;
+  topics?: string[];
 };
 
 export const hadiths: Hadith[] = [
@@ -15,26 +18,36 @@ export const hadiths: Hadith[] = [
     id: 'niyet',
     text: 'Ameller ancak niyetlere göredir. Herkese ancak niyet ettiği şey vardır.',
     source: 'Buhârî, Bed’ü’l-vahy 1 · Müslim, İmâre 155',
+    arabic: 'إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ، وَإِنَّمَا لِكُلِّ امْرِئٍ مَا نَوَى',
+    topics: ['İman', 'İbadet'],
   },
   {
     id: 'kuran-ogrenen',
     text: 'Sizin en hayırlınız Kur’an’ı öğrenen ve öğretendir.',
     source: 'Buhârî, Fezâilü’l-Kur’ân 21',
+    arabic: 'خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ',
+    topics: ['İlim'],
   },
   {
     id: 'kolaylastirin',
     text: 'Kolaylaştırın, zorlaştırmayın; müjdeleyin, nefret ettirmeyin.',
     source: 'Buhârî, İlim 11 · Müslim, Cihâd 6',
+    arabic: 'يَسِّرُوا وَلَا تُعَسِّرُوا، وَبَشِّرُوا وَلَا تُنَفِّرُوا',
+    topics: ['Ahlâk', 'İlim'],
   },
   {
     id: 'musluman',
     text: 'Müslüman, dilinden ve elinden Müslümanların emin olduğu kimsedir.',
     source: 'Buhârî, Îmân 4 · Müslim, Îmân 64',
+    arabic: 'الْمُسْلِمُ مَنْ سَلِمَ الْمُسْلِمُونَ مِنْ لِسَانِهِ وَيَدِهِ',
+    topics: ['Ahlâk', 'İman'],
   },
   {
     id: 'kardes',
     text: 'Sizden biriniz, kendisi için istediğini kardeşi için de istemedikçe (gerçek) iman etmiş olmaz.',
     source: 'Buhârî, Îmân 7 · Müslim, Îmân 71',
+    arabic: 'لَا يُؤْمِنُ أَحَدُكُمْ حَتَّى يُحِبَّ لِأَخِيهِ مَا يُحِبُّ لِنَفْسِهِ',
+    topics: ['Ahlâk', 'İman'],
   },
 ];
 

@@ -33,6 +33,8 @@ function RootStack() {
         <Stack.Screen name="konum" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
         <Stack.Screen name="mushaf/[page]" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="cuz/[juz]" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="hadisler/liste" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="hadisler/[id]" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="hafizlik-ayarlar" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
       </Stack>
     </>
