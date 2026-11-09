@@ -134,6 +134,7 @@ export function simplifyScript(text: string): string {
   return text
     .replace(SIMPLE_RE, (c) => SIMPLE_MAP[c] ?? '')
     .replace(/[\u0623\u0625]/g, '\u0627')
+    .replace(/\u064E?\u0649\u0670(\u0653?)/g, '\u0670$1\u0649') // عَلَىٰ → عَلٰى ، إِلَىٰٓ → اِلٰٓى
     .replace(/\u0644\u0644(?:\u0651\u064E?|\u064E\u0651)\u0647/g, '\u0644\u0644\u0651\u0670\u0647');
 }
 

@@ -55,7 +55,9 @@ export const MushafPage = memo(function MushafPage({ page, mode, fontSize: baseS
   const bisStretch = Math.min(40, Math.max(2, Math.floor(((width - 60) * 0.92 - bisSize * 5.6) / (bisSize * 0.4))));
   const [start] = pageRange(page);
   const juz = juzOf(start);
-  const lineHeight = Math.round(fontSize * (pc ? 2 : 1.8));
+  // Harekeler (şedde+üstün vb.) satır kutusunun dışına taşmasın: Noto Naskh ≈1.4em yukarı uzanır
+  const lineHeight = Math.round(fontSize * (pc ? 2.35 : 2.15));
+  const topPad = Math.round(fontSize * 0.3);
 
   return (
     <View style={height ? { width, height } : { width }} className="flex-1 px-3 pb-3">
@@ -78,10 +80,8 @@ export const MushafPage = memo(function MushafPage({ page, mode, fontSize: baseS
                   <Text
                     key={`b${k}`}
                     accessibilityLabel="Besmele"
-                    numberOfLines={1}
-                    adjustsFontSizeToFit
                     className={`text-center ${pc ? 'font-naskh-medium' : 'font-quran-medium'} text-text`}
-                    style={{ fontSize: bisSize, lineHeight: Math.round(fontSize * 2.1), paddingVertical: 4 }}>
+                    style={{ fontSize: bisSize, lineHeight: Math.round(bisSize * 2.5), paddingTop: topPad }}>
                     {pc ? stretchedBismillah(bisStretch) : BISMILLAH}
                   </Text>
                 );
@@ -90,11 +90,11 @@ export const MushafPage = memo(function MushafPage({ page, mode, fontSize: baseS
                   key={`a${k}`}
                  
                   className={`${font} text-text`}
-                  style={{ fontSize, lineHeight, textAlign: 'justify', writingDirection: 'rtl' }}>
+                  style={{ fontSize, lineHeight, paddingTop: topPad, textAlign: 'justify', writingDirection: 'rtl' }}>
                   {b.items.map((it) => (
                     <Text key={it.index}>
                       <AyahText text={it.text} pc={pc} allahColor={allahColor} />
-                      <AyahMark ayah={it.ayah} pc={pc} />
+                      <AyahMark ayah={it.ayah} pc={pc} size={fontSize} />
                     </Text>
                   ))}
                 </Text>
@@ -160,9 +160,9 @@ function MealList({
         const range = end > it.index ? `${it.ayah}-${it.ayah + (end - it.index)}` : String(it.ayah);
         return (
           <View key={it.index} className="gap-2 py-3" style={{ borderTopWidth: k === 0 ? 0 : 1, borderColor: dividerColor }}>
-            <Text className={`${font} text-text`} style={{ fontSize, lineHeight, textAlign: 'right', writingDirection: 'rtl' }}>
+            <Text className={`${font} text-text`} style={{ fontSize, lineHeight, paddingTop: Math.round(fontSize * 0.3), textAlign: 'right', writingDirection: 'rtl' }}>
               <AyahText text={it.text} pc={pc} allahColor={allahColor} />
-              <AyahMark ayah={it.ayah} pc={pc} />
+              <AyahMark ayah={it.ayah} pc={pc} size={fontSize} />
             </Text>
             {t !== '' && (
               <Text className="font-sans text-[15px] leading-6 text-text">
@@ -196,10 +196,12 @@ function AyahText({ text, pc, allahColor }: { text: string; pc: boolean; allahCo
 }
 
 /** Ayet sonu: bilgisayar hattında turuncu ayet gülü (۝), Osmanî'de altın ﴿n﴾. */
-function AyahMark({ ayah, pc }: { ayah: number; pc: boolean }) {
+function AyahMark({ ayah, pc, size }: { ayah: number; pc: boolean; size: number }) {
+  // Scheherazade daha yüksek; satırı itmesin diye biraz küçük
+  const fs = Math.round(size * 0.85);
   return pc ? (
-    <Text className="font-quran" style={{ color: ROSE }}>{` \u06DD${arabicNumber(ayah)} `}</Text>
+    <Text className="font-quran" style={{ color: ROSE, fontSize: fs }}>{` \u06DD${arabicNumber(ayah)} `}</Text>
   ) : (
-    <Text className="font-quran" style={{ color: GOLD }}>{` ﴿${arabicNumber(ayah)}﴾ `}</Text>
+    <Text className="font-quran" style={{ color: GOLD, fontSize: fs }}>{` ﴿${arabicNumber(ayah)}﴾ `}</Text>
   );
 }

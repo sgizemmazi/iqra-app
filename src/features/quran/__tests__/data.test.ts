@@ -71,6 +71,7 @@ describe('simplifyScript', () => {
     expect(simplifyScript('ٱلۡحَمۡدُ')).toBe('الْحَمْدُ');
     expect(simplifyScript('هُد\u08F0ى')).toBe('هُدًى');
     expect(simplifyScript('إِنَّ')).toBe('اِنَّ');
+    expect(simplifyScript('عَلَى\u0670')).toBe('عَل\u0670ى');
     expect(simplifyScript('ٱللَّهِ')).toBe('اللّٰهِ');
   });
   it('lafza-i celâli ayırır', () => {
