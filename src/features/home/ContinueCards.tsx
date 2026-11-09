@@ -1,27 +1,40 @@
-import { memo } from 'react';
+import { memo, useEffect } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { router, type Href } from 'expo-router';
+import { router } from 'expo-router';
 import Svg, { Path } from 'react-native-svg';
 
+import { juzOf, locate, PAGE_COUNT, pageRange, SURAHS } from '@/features/quran/data';
+import { openPage } from '@/features/quran/navigation';
+import { useQuranStore } from '@/features/quran/store';
 import { useTheme } from '@/theme/ThemeProvider';
 
 /**
- * "Kaldığın yerden": Kur'an ve hafızlık. Bu sayfalar yazılınca son okunan sayfa
- * ve günün dersi buraya bağlanacak; şimdilik başlangıç durumu gösterilir.
+ * "Kaldığın yerden": Kur'an (son okunan sayfa ve hatim ilerlemesi) ve hafızlık
+ * (hafızlık sayfası yazılınca günün dersine bağlanacak).
  */
 export const ContinueCards = memo(function ContinueCards() {
   const { colors } = useTheme();
+  const load = useQuranStore((s) => s.load);
+  const lastPage = useQuranStore((s) => s.lastPage);
+  const furthest = useQuranStore((s) => s.furthestPage);
+  useEffect(() => {
+    load();
+  }, [load]);
+  const firstRef = locate(pageRange(lastPage ?? 1)[0]);
+  const lastSurah = SURAHS[firstRef.surah - 1]!;
+  const lastAyah = firstRef.ayah;
+
   return (
     <View className="gap-2.5">
       <Text className="px-1 font-semibold text-[17px] text-text">Kaldığın yerden</Text>
       <View className="flex-row gap-2.5">
         <ContinueCard
-          href="/kuran"
+          onPress={() => (lastPage ? openPage(lastPage) : router.push('/kuran'))}
           tag="KUR'AN"
-          title="Okumaya başla"
-          subtitle="Fâtiha · Sayfa 1"
-          progress={0}
-          progressLabel="Hatim %0"
+          title={lastPage ? `${lastSurah.tr} ${lastAyah}` : 'Okumaya başla'}
+          subtitle={lastPage ? `Sayfa ${lastPage} · ${juzOf(pageRange(lastPage)[0])}. cüz` : 'Fâtiha · Sayfa 1'}
+          progress={furthest / PAGE_COUNT}
+          progressLabel={`Hatim %${Math.round((furthest / PAGE_COUNT) * 100)}`}
           iconBg="bg-accent-soft"
           icon={
             <Svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke={colors.accent} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
@@ -31,7 +44,7 @@ export const ContinueCards = memo(function ContinueCards() {
           }
         />
         <ContinueCard
-          href="/hafizlik"
+          onPress={() => router.push('/hafizlik')}
           tag="HAFIZLIK"
           title="Planını oluştur"
           subtitle="Günlük ders ve tekrar"
@@ -51,7 +64,7 @@ export const ContinueCards = memo(function ContinueCards() {
 });
 
 function ContinueCard({
-  href,
+  onPress,
   tag,
   title,
   subtitle,
@@ -60,7 +73,7 @@ function ContinueCard({
   icon,
   iconBg,
 }: {
-  href: Href;
+  onPress: () => void;
   tag: string;
   title: string;
   subtitle: string;
@@ -71,7 +84,7 @@ function ContinueCard({
 }) {
   return (
     <Pressable
-      onPress={() => router.push(href)}
+      onPress={onPress}
       accessibilityRole="link"
       accessibilityLabel={`${tag}: ${title}, ${subtitle}`}
       className="flex-1 gap-2 rounded-card bg-surface p-3.5 active:opacity-80"

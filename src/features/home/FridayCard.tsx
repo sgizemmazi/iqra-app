@@ -2,11 +2,11 @@ import { useEffect } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Haptics from 'expo-haptics';
-import { router } from 'expo-router';
 import Svg, { Path } from 'react-native-svg';
 import { create } from 'zustand';
 
 import { formatClock } from '@/features/prayer/format';
+import { openPage } from '@/features/quran/navigation';
 import { useTheme } from '@/theme/ThemeProvider';
 
 import { dayKey } from './prayerLog';
@@ -18,6 +18,8 @@ const TASKS = [
 ] as const;
 
 const KEY = 'iqra:friday-tasks';
+/** Kehf Sûresi'nin başladığı mushaf sayfası */
+const KEHF_PAGE = 293;
 
 /** Cuma görevleri: yalnızca o Cuma'ya ait (gün anahtarıyla saklanır). */
 const useFridayTasks = create<{
@@ -106,7 +108,7 @@ export function FridayCard({ date, noon }: { date: Date; noon: Date }) {
       </View>
 
       <Pressable
-        onPress={() => router.push('/kuran')}
+        onPress={() => openPage(KEHF_PAGE)}
         accessibilityRole="link"
         className="mx-4 mb-4 min-h-[46px] flex-row items-center justify-center gap-2 rounded-[14px] bg-on-panel active:opacity-85">
         <Svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke={colors.panel} strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round">

@@ -4,6 +4,7 @@ import { router } from 'expo-router';
 import Svg, { Circle, Path } from 'react-native-svg';
 
 import { dailyDhikrs, hadiths, names, pickForDay, verses } from '@/content/dailyContent';
+import { openPage } from '@/features/quran/navigation';
 import { useTheme } from '@/theme/ThemeProvider';
 
 import { FridayCard } from './FridayCard';
@@ -28,7 +29,7 @@ export const DailyCards = memo(function DailyCards({ date, noon }: { date: Date;
       <View accessibilityLabel="Günün ayeti" className="gap-2 rounded-card bg-surface p-4" style={shadow}>
         <View className="flex-row items-center justify-between">
           <Text className="font-semibold text-xs tracking-widest text-label">GÜNÜN AYETİ</Text>
-          <MoreLink label="Mushafta aç" onPress={() => router.push('/kuran')} color={colors.accent} />
+          <MoreLink label="Mushafta aç" onPress={() => openPage(verse.page)} color={colors.accent} />
         </View>
         <Text className="text-center font-quran text-[25px] leading-[50px] text-arabic" style={{ writingDirection: 'rtl' }}>
           {verse.arabic}
