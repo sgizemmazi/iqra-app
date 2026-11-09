@@ -1,5 +1,5 @@
 /**
- * iQra renk paleti: "Zeytin & Fildişi" (açık) ve "Zeytin Koyu" (koyu).
+ * iQra renk paleti: "Zeytin & Fildişi" (açık) ve "Antrasit & Fildişi" (koyu).
  *
  * Tek kaynak burası. Tailwind sınıfları (bg-bg, text-accent ...) bu değerlerden
  * üretilen CSS değişkenlerini kullanır; tab bar gibi düz renk isteyen yerler
@@ -63,28 +63,29 @@ export const palette: Record<ColorScheme, Record<Token, string>> = {
     warning: '#C2561F',
   },
   dark: {
-    bg: '#171D12',
-    surface: '#232B1C',
-    border: '#3A4630',
-    divider: '#2E3826',
-    text: '#F2F3EC',
-    muted: '#B9C2A8',
-    accent: '#B9CF8E',
-    'on-accent': '#1B2414',
-    'accent-soft': '#31392A',
-    'accent-strong': '#C9DC9E',
-    label: '#E3C27A',
-    arabic: '#C9DC9E',
-    panel: '#F2F3EC',
-    'on-panel': '#1F2A1C',
-    'panel-muted': '#4E5645',
-    'panel-accent': '#4B6B2F',
-    empty: '#2E3826',
-    nav: '#11160D',
-    'nav-border': '#2A3322',
-    'nav-inactive': '#A3AC93',
-    paper: '#1F2619',
-    highlight: '#5A4E2C',
+    // Antrasit zemin, fildişi metin ve vurgu
+    bg: '#1C1E21',
+    surface: '#26292D',
+    border: '#3A3E44',
+    divider: '#303438',
+    text: '#F3F0E6',
+    muted: '#B5B2A8',
+    accent: '#EDE4CC',
+    'on-accent': '#1C1E21',
+    'accent-soft': '#3B3A36',
+    'accent-strong': '#F7F2E4',
+    label: '#D9C08A',
+    arabic: '#EDE4CC',
+    panel: '#F3F0E6',
+    'on-panel': '#1C1E21',
+    'panel-muted': '#5C5F64',
+    'panel-accent': '#7A5A12',
+    empty: '#33373B',
+    nav: '#232629',
+    'nav-border': '#363A3F',
+    'nav-inactive': '#A7A49B',
+    paper: '#24272A',
+    highlight: '#4A4434',
     warning: '#F3B08A',
   },
 };

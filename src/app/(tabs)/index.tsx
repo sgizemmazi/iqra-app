@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
-import { Link, useFocusEffect } from 'expo-router';
+import { Link, router, useFocusEffect } from 'expo-router';
 import { setStatusBarStyle } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Path } from 'react-native-svg';
 
+import { useTabBarSpace } from '@/components/FloatingTabBar';
 import { DailyCards } from '@/features/home/DailyCards';
 import { CountdownRing } from '@/features/prayer/components/CountdownRing';
 import { CARD_STEP, PrayerCarousel } from '@/features/prayer/components/PrayerCarousel';
@@ -21,9 +22,10 @@ import { useTheme } from '@/theme/ThemeProvider';
 export default function VakitlerScreen() {
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
+  const tabBarSpace = useTabBarSpace();
   const { scheme, colors } = useTheme();
   const now = useNow();
-  const { place, status, refresh } = usePlace();
+  const { place, status } = usePlace();
   const loadAlerts = usePrayerAlerts((s) => s.load);
 
   useEffect(() => {
@@ -74,15 +76,15 @@ export default function VakitlerScreen() {
   const ringSize = Math.round(Math.min(210, Math.max(164, heroH - 240)));
 
   return (
-    <ScrollView className="flex-1 bg-bg" contentContainerStyle={{ paddingBottom: 24 }} showsVerticalScrollIndicator={false}>
+    <ScrollView className="flex-1 bg-bg" contentContainerStyle={{ paddingBottom: tabBarSpace }} showsVerticalScrollIndicator={false}>
       <View style={{ height: heroH + insets.top }}>
         <SkyBackdrop position={position} width={width} height={heroH + insets.top} fadeTo={colors.bg} />
 
         <View style={{ paddingTop: insets.top + 8 }} className="flex-row items-center justify-between px-4">
           <Pressable
-            onPress={refresh}
+            onPress={() => router.push('/konum')}
             accessibilityRole="button"
-            accessibilityLabel={`Konum: ${place.label}. Konumu yenile`}
+            accessibilityLabel={`Konum: ${place.label}. Konum seç`}
             className="h-11 w-11 items-center justify-center">
             <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
               <Path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" />
@@ -127,7 +129,7 @@ export default function VakitlerScreen() {
 
       {status === 'denied' && (
         <Text className="mx-5 -mt-2 mb-3 font-sans text-xs text-muted">
-          Konum izni verilmediği için İstanbul vakitleri gösteriliyor. İzni Ayarlar’dan açabilirsin.
+          Konum izni verilmediği için İstanbul vakitleri gösteriliyor. Başka bir il seçmek için sol üstteki konum simgesine dokun.
         </Text>
       )}
 

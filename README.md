@@ -29,7 +29,7 @@ src/
   components/          Ortak bileşenler (ikonlar vb.)
   providers/           QueryClient, SafeArea, Gesture, Tema
   theme/
-    colors.ts          Renk paleti, tek kaynak (açık: Zeytin & Fildişi, koyu: Zeytin Koyu)
+    colors.ts          Renk paleti, tek kaynak (açık: Zeytin & Fildişi, koyu: Antrasit & Fildişi)
     ThemeProvider.tsx  Sistem açık/koyu ayarını izler, renkleri uygular
 legacy-web/            Önceki Vite/React web sürümü: içerik ve veriler (sureler, dualar,
                        dersler) buradan mobile taşınacak. Derlemeye dahil değildir.

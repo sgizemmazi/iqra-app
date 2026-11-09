@@ -24,6 +24,8 @@ type Props = {
   height: number;
   /** Silüetin alttan karıştığı sayfa zemini rengi */
   fadeTo: string;
+  /** Güneş ve ay gösterilsin mi (kıble sayfasında pusulayla çakışmasın diye kapalı) */
+  orbs?: boolean;
 };
 
 /**
@@ -31,7 +33,7 @@ type Props = {
  * Güneş ve ay yörüngelerinde ilerleyip ufkun arkasına batar, yıldızlar küreyle döner,
  * gökyüzü ve silüet renkleri komşu vakitler arasında akar.
  */
-export const SkyBackdrop = memo(function SkyBackdrop({ position, width, height, fadeTo }: Props) {
+export const SkyBackdrop = memo(function SkyBackdrop({ position, width, height, fadeTo, orbs = true }: Props) {
   const groundH = (width * 220) / 390;
   const horizonY = height - groundH * 0.45;
 
@@ -84,12 +86,16 @@ export const SkyBackdrop = memo(function SkyBackdrop({ position, width, height, 
       </Animated.View>
 
       {/* 3. güneş ve ay yörüngede */}
-      <Animated.View style={[styles.orb, { transform: [{ translateX: orbits.sunX }, { translateY: orbits.sunY }] }]}>
-        <Sun />
-      </Animated.View>
-      <Animated.View style={[styles.orb, { transform: [{ translateX: orbits.moonX }, { translateY: orbits.moonY }] }]}>
-        <Moon />
-      </Animated.View>
+      {orbs && (
+        <>
+          <Animated.View style={[styles.orb, { transform: [{ translateX: orbits.sunX }, { translateY: orbits.sunY }] }]}>
+            <Sun />
+          </Animated.View>
+          <Animated.View style={[styles.orb, { transform: [{ translateX: orbits.moonX }, { translateY: orbits.moonY }] }]}>
+            <Moon />
+          </Animated.View>
+        </>
+      )}
 
       {/* 4. tepeler ve cami: önde, güneş ve ay arkalarına batar */}
       {ORDER.map((key, i) => (

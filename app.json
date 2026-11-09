@@ -35,7 +35,7 @@
         {
           "backgroundColor": "#F2F3EC",
           "dark": {
-            "backgroundColor": "#171D12"
+            "backgroundColor": "#1C1E21"
           },
           "image": "./assets/icon.png",
           "imageWidth": 120
