@@ -50,10 +50,10 @@ export const palette: Record<ColorScheme, Record<Token, string>> = {
     'accent-strong': '#3C5626',
     label: '#7A5A12',
     arabic: '#3C5626',
-    panel: '#2F4519',
+    panel: '#546E50', // adaçayı
     'on-panel': '#FFFFFF',
-    'panel-muted': '#D5DEC4',
-    'panel-accent': '#C9DC9E',
+    'panel-muted': '#E6EEE0',
+    'panel-accent': '#DCEBD2',
     empty: '#E1E5D6',
     nav: '#FFFFFF',
     'nav-border': '#E3E6D8',
