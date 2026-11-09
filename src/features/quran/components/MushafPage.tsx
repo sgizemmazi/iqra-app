@@ -1,5 +1,5 @@
 import { memo, useMemo } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { Platform, ScrollView, Text, View } from 'react-native';
 
 import { useTheme } from '@/theme/ThemeProvider';
 
@@ -9,6 +9,8 @@ import type { ReaderMode } from '../store';
 const GOLD = '#B08A3E';
 /** Bilgisayar hattı mushaflarındaki turuncu ayet gülü ve lafza-i celâl rengi */
 const ROSE = '#D9822B';
+/** iOS iki yana yaslamada Arapçaya keşide ekliyor; harekeler kayıyor ve satır taşıyor → iOS'ta sağa yasla */
+const JUSTIFY = Platform.OS === 'ios' ? 'right' : 'justify';
 const ALLAH_LIGHT = '#C2255C';
 const ALLAH_DARK = '#F783AC';
 
@@ -47,16 +49,15 @@ export const MushafPage = memo(function MushafPage({ page, mode, fontSize: baseS
   const allahColor = scheme === 'dark' ? ALLAH_DARK : ALLAH_LIGHT;
   const blocks = useMemo(() => buildBlocks(page, script), [page, script]);
   const pc = script === 'bilgisayar';
-  // Naskh aynı punto değerinde daha iri görünür; görsel boyutu eşitle
-  const fontSize = pc ? Math.round(baseSize * 0.87) : baseSize;
+  const fontSize = pc ? Math.round(baseSize * 0.95) : baseSize;
   const font = pc ? 'font-naskh' : 'font-quran';
-  // Keşideli besmele sayfa genişliğini doldursun (Noto Naskh ölçüleri: metin ≈5.6em, keşide ≈0.4em)
-  const bisSize = Math.round(fontSize * 0.95);
-  const bisStretch = Math.min(40, Math.max(2, Math.floor(((width - 60) * 0.92 - bisSize * 5.6) / (bisSize * 0.4))));
+  // Keşideli besmele sayfa genişliğini doldursun (Amiri ölçüleri: metin ≈6.9em, keşide ≈0.2em)
+  const bisSize = Math.round(fontSize * 1.05);
+  const bisStretch = Math.min(60, Math.max(2, Math.floor(((width - 60) * 0.8 - bisSize * 6.9) / (bisSize * 0.2))));
   const [start] = pageRange(page);
   const juz = juzOf(start);
-  // Harekeler (şedde+üstün vb.) satır kutusunun dışına taşmasın: Noto Naskh ≈1.4em yukarı uzanır
-  const lineHeight = Math.round(fontSize * (pc ? 2.35 : 2.15));
+  // Harekeler (şedde+üstün vb.) satır kutusunun dışına taşmasın
+  const lineHeight = Math.round(fontSize * (pc ? 2.25 : 2.15));
   const topPad = Math.round(fontSize * 0.3);
 
   return (
@@ -90,11 +91,11 @@ export const MushafPage = memo(function MushafPage({ page, mode, fontSize: baseS
                   key={`a${k}`}
                  
                   className={`${font} text-text`}
-                  style={{ fontSize, lineHeight, paddingTop: topPad, textAlign: 'justify', writingDirection: 'rtl' }}>
+                  style={{ fontSize, lineHeight, paddingTop: topPad, textAlign: JUSTIFY, writingDirection: 'rtl' }}>
                   {b.items.map((it) => (
                     <Text key={it.index}>
                       <AyahText text={it.text} pc={pc} allahColor={allahColor} />
-                      <AyahMark ayah={it.ayah} pc={pc} size={fontSize} />
+                      <AyahMark ayah={it.ayah} pc={pc} size={fontSize} lineHeight={lineHeight} />
                     </Text>
                   ))}
                 </Text>
@@ -162,7 +163,7 @@ function MealList({
           <View key={it.index} className="gap-2 py-3" style={{ borderTopWidth: k === 0 ? 0 : 1, borderColor: dividerColor }}>
             <Text className={`${font} text-text`} style={{ fontSize, lineHeight, paddingTop: Math.round(fontSize * 0.3), textAlign: 'right', writingDirection: 'rtl' }}>
               <AyahText text={it.text} pc={pc} allahColor={allahColor} />
-              <AyahMark ayah={it.ayah} pc={pc} size={fontSize} />
+              <AyahMark ayah={it.ayah} pc={pc} size={fontSize} lineHeight={lineHeight} />
             </Text>
             {t !== '' && (
               <Text className="font-sans text-[15px] leading-6 text-text">
@@ -196,12 +197,12 @@ function AyahText({ text, pc, allahColor }: { text: string; pc: boolean; allahCo
 }
 
 /** Ayet sonu: bilgisayar hattında turuncu ayet gülü (۝), Osmanî'de altın ﴿n﴾. */
-function AyahMark({ ayah, pc, size }: { ayah: number; pc: boolean; size: number }) {
+function AyahMark({ ayah, pc, size, lineHeight }: { ayah: number; pc: boolean; size: number; lineHeight: number }) {
   // Scheherazade daha yüksek; satırı itmesin diye biraz küçük
   const fs = Math.round(size * 0.85);
   return pc ? (
-    <Text className="font-quran" style={{ color: ROSE, fontSize: fs }}>{` \u06DD${arabicNumber(ayah)} `}</Text>
+    <Text className="font-quran" style={{ color: ROSE, fontSize: fs, lineHeight }}>{` \u06DD${arabicNumber(ayah)} `}</Text>
   ) : (
-    <Text className="font-quran" style={{ color: GOLD, fontSize: fs }}>{` ﴿${arabicNumber(ayah)}﴾ `}</Text>
+    <Text className="font-quran" style={{ color: GOLD, fontSize: fs, lineHeight }}>{` ﴿${arabicNumber(ayah)}﴾ `}</Text>
   );
 }

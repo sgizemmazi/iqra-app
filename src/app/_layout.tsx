@@ -12,7 +12,7 @@ import {
   Poppins_600SemiBold,
   Poppins_700Bold,
 } from '@expo-google-fonts/poppins';
-import { NotoNaskhArabic_400Regular, NotoNaskhArabic_500Medium } from '@expo-google-fonts/noto-naskh-arabic';
+import { Amiri_400Regular, Amiri_700Bold } from '@expo-google-fonts/amiri';
 import { ScheherazadeNew_400Regular, ScheherazadeNew_500Medium } from '@expo-google-fonts/scheherazade-new';
 
 import { useOnboarding } from '@/features/onboarding/useOnboarding';
@@ -45,8 +45,8 @@ export default function RootLayout() {
     Poppins_600SemiBold,
     Poppins_700Bold,
     ScheherazadeNew_400Regular,
-    NotoNaskhArabic_400Regular,
-    NotoNaskhArabic_500Medium,
+    Amiri_400Regular,
+    Amiri_700Bold,
     ScheherazadeNew_500Medium,
   });
   const onboardingDone = useOnboarding((s) => s.done);

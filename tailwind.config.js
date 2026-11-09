@@ -26,8 +26,8 @@ module.exports = {
         bold: ['Poppins_700Bold'],
         quran: ['ScheherazadeNew_400Regular'],
         'quran-medium': ['ScheherazadeNew_500Medium'],
-        naskh: ['NotoNaskhArabic_400Regular'],
-        'naskh-medium': ['NotoNaskhArabic_500Medium'],
+        naskh: ['Amiri_400Regular'],
+        'naskh-medium': ['Amiri_400Regular'],
       },
       borderRadius: {
         card: '20px',
