@@ -41,8 +41,10 @@ export default function KibleScreen() {
   }, [skyIndex, skyValue]);
   const position = useMemo(() => skyValue.interpolate({ inputRange: [0, 5], outputRange: [0, 5] }), [skyValue]);
 
-  const qibla = qiblaDirection(place);
-  const km = distanceKm(place, KAABA);
+  // Kıble açısı cihazın gerçek konumuna göre; konum yoksa seçili il
+  const here = heading.status === 'ready' && heading.coords ? heading.coords : place;
+  const qibla = qiblaDirection(here);
+  const km = distanceKm(here, KAABA);
   const h = heading.status === 'ready' ? heading.heading : null;
   const diff = h == null ? null : angleDiff(h, qibla);
   const aligned = diff != null && Math.abs(diff) <= ALIGN_TOLERANCE;
@@ -98,7 +100,7 @@ export default function KibleScreen() {
           <View className="flex-1 items-center">
             <Text className="font-semibold text-lg text-white">Kıble</Text>
             <Text className="font-medium text-xs text-white" numberOfLines={1}>
-              {place.label}
+              {heading.status === 'ready' && heading.coords ? 'Bulunduğun konum' : place.label}
             </Text>
           </View>
           <View className="w-11" />
@@ -127,8 +129,15 @@ export default function KibleScreen() {
             <View className="my-3 w-px bg-divider" />
             <Stat label="Kâbe’ye" value={`${formatThousands(km)} km`} />
           </View>
-          {heading.status === 'ready' && heading.lowAccuracy ? (
-            <Tip text="Pusula kalibrasyonu gerekebilir: telefonu havada 8 çizer gibi birkaç kez hareket ettirin." strong />
+          {heading.status === 'ready' && (heading.lowAccuracy || heading.magnetic) ? (
+            <Tip
+              text={
+                heading.lowAccuracy
+                  ? 'Pusula kalibrasyonu gerekiyor: telefonu havada 8 çizer gibi birkaç kez hareket ettirin. Mıknatıslı kılıfı çıkarın.'
+                  : 'Konum servisi kapalı olduğu için manyetik kuzey kullanılıyor; birkaç derece sapabilir.'
+              }
+              strong
+            />
           ) : (
             <Tip text="Telefonu yere paralel tutun; metal eşyalardan ve mıknatıslı kılıflardan uzak durun." />
           )}
