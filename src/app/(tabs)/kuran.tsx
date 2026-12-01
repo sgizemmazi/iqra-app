@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Circle, Path } from 'react-native-svg';
 
 import { useTabBarSpace } from '@/components/FloatingTabBar';
+import { CardPressable, Eyebrow, ProgressLine, ScreenTitle, Segmented } from '@/components/ui';
 import { normalizeTr } from '@/content/cities';
 import { NumberStar } from '@/features/quran/components/NumberStar';
 import {
@@ -43,11 +44,22 @@ export default function KuranScreen() {
 
   const header = (
     <View className="gap-4 pb-3">
-      <Text className="pt-2 font-bold text-2xl text-text">Kur’an-ı Kerîm</Text>
+      <View className="pt-1">
+        <ScreenTitle art="book" title="Kur’an-ı Kerîm" subtitle="604 sayfa · 114 sûre · 30 cüz" />
+      </View>
       <ContinueHero />
-      <Segmented value={tab} onChange={setTab} />
+      <Segmented
+        value={tab}
+        onChange={setTab}
+        label="Kur'an görünümü"
+        items={[
+          { id: 'sure', label: 'Sûreler' },
+          { id: 'cuz', label: 'Cüzler' },
+          { id: 'yerimi', label: 'Yer imleri' },
+        ]}
+      />
       {tab === 'sure' && (
-        <View className="min-h-12 flex-row items-center gap-2.5 rounded-2xl border border-border bg-surface px-3.5">
+        <View className="min-h-11 flex-row items-center gap-2.5 rounded-card border border-hairline bg-surface px-3.5">
           <Svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke={colors.muted} strokeWidth={2} strokeLinecap="round" style={{ flexShrink: 0 }}>
             <Circle cx={11} cy={11} r={7} />
             <Path d="M20 20l-4-4" />
@@ -107,55 +119,33 @@ function ContinueHero() {
   const pct = Math.round((furthest / PAGE_COUNT) * 100);
 
   return (
-    <Pressable
+    <CardPressable
       onPress={() => openPage(page)}
       accessibilityRole="button"
       accessibilityLabel={lastPage ? `Kaldığın yerden devam et: ${surah.tr} ${first.ayah}. ayet, sayfa ${page}` : 'Okumaya başla: Fâtiha'}
-      className="gap-3 rounded-card bg-panel p-4 active:opacity-90">
+      tone="panel"
+      className="gap-3 p-4">
       <View className="flex-row items-center justify-between">
-        <Text className="font-semibold text-[11px] tracking-widest text-panel-accent">{lastPage ? 'KALDIĞIN YERDEN' : 'OKUMAYA BAŞLA'}</Text>
-        <Text className="font-sans text-xs text-panel-muted">Sayfa {page} / 604</Text>
+        <Eyebrow onPanel>{lastPage ? 'KALDIĞIN YERDEN' : 'OKUMAYA BAŞLA'}</Eyebrow>
+        <Text className="font-sans text-[11.5px] text-panel-muted" style={{ fontVariant: ['tabular-nums'] }}>
+          Sayfa {page} / 604
+        </Text>
       </View>
-      <View className="flex-row items-end justify-between">
-        <View>
-          <Text className="font-bold text-xl text-on-panel">{surah.tr} Sûresi</Text>
-          <Text className="font-sans text-[13px] text-panel-muted">
+      <View className="flex-row items-end justify-between gap-3">
+        <View className="min-w-0 flex-1">
+          <Text className="font-light text-[24px] leading-[30px] tracking-display text-on-panel" numberOfLines={1}>
+            {surah.tr} Sûresi
+          </Text>
+          <Text className="font-sans text-[12px] text-panel-muted">
             {first.ayah}. ayet · Hatim %{pct}
           </Text>
         </View>
-        <View className="min-h-10 flex-row items-center gap-1.5 rounded-full bg-on-panel px-4">
-          <Text className="font-semibold text-sm text-panel">{lastPage ? 'Devam et' : 'Başla'}</Text>
+        <View className="min-h-10 justify-center rounded-card bg-on-panel px-4">
+          <Text className="font-medium text-[13px] text-panel">{lastPage ? 'Devam et' : 'Başla'}</Text>
         </View>
       </View>
-      <View className="h-[5px] overflow-hidden rounded-full bg-on-panel/20">
-        <View className="h-full rounded-full bg-on-panel" style={{ width: `${pct}%` }} />
-      </View>
-    </Pressable>
-  );
-}
-
-function Segmented({ value, onChange }: { value: Tab; onChange: (t: Tab) => void }) {
-  const items: { id: Tab; label: string }[] = [
-    { id: 'sure', label: 'Sûreler' },
-    { id: 'cuz', label: 'Cüzler' },
-    { id: 'yerimi', label: 'Yer imleri' },
-  ];
-  return (
-    <View accessibilityRole="tablist" className="flex-row gap-1 rounded-2xl bg-divider p-1">
-      {items.map((it) => {
-        const active = it.id === value;
-        return (
-          <Pressable
-            key={it.id}
-            onPress={() => onChange(it.id)}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: active }}
-            className={`min-h-10 flex-1 items-center justify-center rounded-xl ${active ? 'bg-surface' : ''}`}>
-            <Text className={`text-sm ${active ? 'font-semibold text-text' : 'font-medium text-muted'}`}>{it.label}</Text>
-          </Pressable>
-        );
-      })}
-    </View>
+      <ProgressLine value={pct / 100} tone="panel" />
+    </CardPressable>
   );
 }
 
@@ -167,10 +157,10 @@ function SurahRow({ surah }: { surah: Surah }) {
       accessibilityRole="button"
       accessibilityLabel={`${surah.n}. ${surah.tr} Sûresi, ${surah.type}, ${surah.ayahs} ayet, sayfa ${surah.page}`}
       className="min-h-[64px] flex-row items-center gap-3 active:opacity-60">
-      <NumberStar n={surah.n} color={colors.accent} textColor={colors.text} />
+      <NumberStar n={surah.n} color={colors.platinum} textColor={colors.muted} />
       <View className="flex-1">
-        <Text className="font-semibold text-base text-text">{surah.tr}</Text>
-        <Text className="font-sans text-xs text-muted">
+        <Text className="font-medium text-[15px] text-text">{surah.tr}</Text>
+        <Text className="font-sans text-[11.5px] text-muted">
           {surah.type} · {surah.ayahs} ayet · s. {surah.page}
         </Text>
       </View>
@@ -190,10 +180,10 @@ function JuzRow({ juz }: { juz: number }) {
       accessibilityRole="button"
       accessibilityLabel={`${juz}. cüz, ${surah.tr} ${start.ayah}. ayetten başlar, sayfa ${page}`}
       className="min-h-[64px] flex-row items-center gap-3 active:opacity-60">
-      <NumberStar n={juz} color={colors.label} textColor={colors.text} />
+      <NumberStar n={juz} color={colors.platinum} textColor={colors.muted} />
       <View className="flex-1">
-        <Text className="font-semibold text-base text-text">{juz}. Cüz</Text>
-        <Text className="font-sans text-xs text-muted">
+        <Text className="font-medium text-[15px] text-text">{juz}. Cüz</Text>
+        <Text className="font-sans text-[11.5px] text-muted">
           {surah.tr} {start.ayah} · s. {page}
         </Text>
       </View>
@@ -216,8 +206,8 @@ function BookmarkList({ header, bottom }: { header: React.ReactElement; bottom: 
           <Svg width={32} height={32} viewBox="0 0 24 24" fill="none" stroke={colors.muted} strokeWidth={1.6} strokeLinejoin="round">
             <Path d="M6 3h12v18l-6-4-6 4z" />
           </Svg>
-          <Text className="font-semibold text-base text-text">Henüz yer imi yok</Text>
-          <Text className="px-8 text-center font-sans text-sm text-muted">Okurken üstteki yer imi simgesine dokunarak sayfa kaydedebilirsin.</Text>
+          <Text className="font-medium text-[16px] text-text">Henüz yer imi yok</Text>
+          <Text className="px-8 text-center font-sans text-[12.5px] text-muted">Okurken üstteki yer imi simgesine dokunarak sayfa kaydedebilirsin.</Text>
         </View>
       }
       renderItem={({ item }) => {
@@ -230,13 +220,13 @@ function BookmarkList({ header, bottom }: { header: React.ReactElement; bottom: 
             accessibilityLabel={`Sayfa ${item}, ${names}`}
             className="min-h-[60px] flex-row items-center gap-3 active:opacity-60">
             <View className="w-10 items-center">
-              <Svg width={22} height={22} viewBox="0 0 24 24" fill={colors.accent}>
+              <Svg width={20} height={20} viewBox="0 0 24 24" fill={colors.accent}>
                 <Path d="M6 3h12v18l-6-4-6 4z" />
               </Svg>
             </View>
             <View className="flex-1">
-              <Text className="font-semibold text-base text-text">Sayfa {item}</Text>
-              <Text className="font-sans text-xs text-muted" numberOfLines={1}>
+              <Text className="font-medium text-[15px] text-text">Sayfa {item}</Text>
+              <Text className="font-sans text-[11.5px] text-muted" numberOfLines={1}>
                 {names} · {first.ayah}. ayetten
               </Text>
             </View>

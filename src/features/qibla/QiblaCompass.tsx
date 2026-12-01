@@ -12,7 +12,8 @@ type Props = {
 };
 
 const useNativeDriver = Platform.OS !== 'web';
-const ALIGNED = '#B6F08A';
+/** Kıbleye dönülünce halka ve ibre altın rengine döner */
+const ALIGNED = '#DCC28A';
 const DIRS = [
   { a: 0, t: 'K' },
   { a: 90, t: 'D' },

@@ -1,7 +1,8 @@
 import type { PrayerKey } from './prayerTimes';
 
 /**
- * Vakitler ekranının gökyüzü: seçilen vakte göre değişir (açık/koyu temadan bağımsız).
+ * Vakitler ekranının gökyüzü: tek bir safir ailesinde, vakte göre yalnız
+ * aydınlık değişir (gece neredeyse siyah, öğle buz mavisi).
  * Renkler, ön plandaki silüet gökyüzünün en koyu tonundan türeyecek şekilde seçildi:
  * uzak tepeler gökyüzüne yakın ve açık, yaklaştıkça koyulaşır (hava perspektifi).
  */
@@ -20,42 +21,42 @@ export type SkyTheme = {
 
 export const skyThemes: Record<PrayerKey, SkyTheme> = {
   imsak: {
-    sky: ['#141A4A', '#2B2F72', '#55468E', '#9A6E9E'],
-    glow: '#E2A3A8',
-    far: '#5A4C8E', mid: '#3A3274', near: '#1C1848',
+    sky: ['#070C18', '#0D1830', '#17294C', '#2A4675'],
+    glow: '#6E8FC4',
+    far: '#24395F', mid: '#162642', near: '#0A1120',
     orb: 'moon', stars: true, birds: false,
   },
   gunes: {
-    sky: ['#3E4C9A', '#7C6CB4', '#D48F9A', '#F4BC8C'],
-    glow: '#FFD3A0',
-    far: '#9B86C2', mid: '#6A5AA6', near: '#332C6C',
+    sky: ['#13294C', '#22416F', '#3C689F', '#7FA6CE'],
+    glow: '#C9DCF2',
+    far: '#4C76A6', mid: '#2C4C78', near: '#13223A',
     orb: 'sun-low', stars: false, birds: true,
   },
   ogle: {
-    sky: ['#1D5C94', '#3A88C2', '#76B6DC', '#B9DDEE'],
-    glow: '#F2FAFF',
-    far: '#7DB0D6', mid: '#3F7DB0', near: '#173E66',
+    sky: ['#1B4C8A', '#2F6DAE', '#64A0D2', '#B6D3EC'],
+    glow: '#EAF3FB',
+    far: '#7AA9D2', mid: '#3F77AC', near: '#17365C',
     orb: 'sun-high', stars: false, birds: true,
   },
   ikindi: {
-    sky: ['#A74E28', '#CC7436', '#E8A156', '#F6CA82'],
-    glow: '#FFE2A8',
-    far: '#E39A58', mid: '#BE6630', near: '#7C3313',
+    sky: ['#204873', '#36689A', '#6C97BF', '#AFC8DD',],
+    glow: '#DCE8F4',
+    far: '#7098BE', mid: '#3D6896', near: '#1A3252',
     orb: 'sun-low', stars: false, birds: true,
   },
   aksam: {
-    sky: ['#3F4596', '#7470BC', '#C08FB8', '#F0AE98'],
-    glow: '#FFC4A6',
-    far: '#A28CC6', mid: '#6E5CA8', near: '#3A2F78',
+    sky: ['#0C1A33', '#16305C', '#2A5085', '#5B7FAC'],
+    glow: '#A8C2E0',
+    far: '#355A8C', mid: '#1E3A64', near: '#0C1930',
     orb: 'sun-set', stars: false, birds: true,
   },
   yatsi: {
-    sky: ['#070D30', '#121F5E', '#25378A', '#3F4FA0'],
-    glow: '#6A78C8',
-    far: '#2E3E92', mid: '#1B2866', near: '#090F33',
+    sky: ['#05080F', '#0A1222', '#101F3B', '#1B3056'],
+    glow: '#4C6B9C',
+    far: '#1A2E52', mid: '#101E38', near: '#060A13',
     orb: 'moon', stars: true, birds: false,
   },
 };
 
-/** Halkanın iç zemini: her gökyüzünde beyaz yazının okunacağı sabit koyuluk. */
-export const RING_DISK = 'rgba(12,10,40,0.26)';
+/** Gökyüzü üstündeki yazı kutusu: her vakitte beyaz yazının okunacağı sabit koyuluk. */
+export const RING_DISK = 'rgba(6,12,24,0.28)';

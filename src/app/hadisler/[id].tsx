@@ -3,6 +3,7 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Card } from '@/components/ui';
 import { BackHeader, HadithActions } from '@/features/hadith/components';
 import { byTopic, hadithById, KIRK_HADIS, type HadithItem } from '@/features/hadith/data';
 import { useHadithStore } from '@/features/hadith/store';
@@ -37,18 +38,18 @@ export default function HadithDetail() {
     <SafeAreaView className="flex-1 bg-bg">
       <BackHeader title={h.n ? `Kırk Hadis · ${h.n}` : 'Hadis'} subtitle={h.title} />
       <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 32, gap: 14 }}>
-        <View className="gap-3.5 rounded-card border border-border bg-surface p-[18px]">
+        <Card className="gap-3.5 p-[18px]">
           {h.arabic ? (
             <Text selectable className="font-naskh text-[22px] text-arabic" style={{ lineHeight: 46, textAlign: 'right', writingDirection: 'rtl' }}>
               {h.arabic}
             </Text>
           ) : null}
-          <Text selectable className="font-sans text-[16px] leading-[27px] text-text">
+          <Text selectable className="font-sans text-[15px] leading-[26px] text-text">
             {h.text}
           </Text>
           <View className="gap-1">
-            <Text className="font-medium text-[13px] text-muted">{h.source}</Text>
-            {h.grade && h.grade !== 'sahih' ? <Text className="font-sans text-xs text-muted">Derece: {h.grade}</Text> : null}
+            <Text className="font-sans text-[12px] tracking-wide text-muted">{h.source}</Text>
+            {h.grade && h.grade !== 'sahih' ? <Text className="font-sans text-[11.5px] text-muted">Derece: {h.grade}</Text> : null}
           </View>
           <View className="flex-row flex-wrap gap-1.5">
             {h.topics.map((t) => (
@@ -57,12 +58,12 @@ export default function HadithDetail() {
                 onPress={() => router.push({ pathname: '/hadisler/liste', params: { konu: t } })}
                 accessibilityRole="link"
                 className="min-h-8 justify-center rounded-full bg-accent-soft px-3">
-                <Text className="font-medium text-xs text-accent-strong">{t}</Text>
+                <Text className="font-sans text-[11.5px] text-accent">{t}</Text>
               </Pressable>
             ))}
           </View>
           <HadithActions hadith={h} />
-        </View>
+        </Card>
 
         {siblings.length > 1 && i >= 0 && (
           <View className="flex-row gap-2">
@@ -86,9 +87,9 @@ function NavButton({ label, item, onPress, alignEnd }: { label: string; item?: H
       onPress={onPress}
       disabled={!onPress}
       accessibilityRole="button"
-      className={`min-h-[56px] flex-1 justify-center rounded-2xl border border-border bg-surface px-3.5 py-2 active:opacity-70 ${onPress ? '' : 'opacity-40'} ${alignEnd ? 'items-end' : ''}`}>
-      <Text className="font-sans text-xs text-muted">{label}</Text>
-      <Text className="font-semibold text-sm text-text" numberOfLines={1}>
+      className={`min-h-[56px] flex-1 justify-center rounded-card border border-hairline bg-surface px-3.5 py-2 active:opacity-70 ${onPress ? '' : 'opacity-40'} ${alignEnd ? 'items-end' : ''}`}>
+      <Text className="font-sans text-[10.5px] tracking-label text-muted">{label.toLocaleUpperCase('tr')}</Text>
+      <Text className="font-medium text-[13.5px] leading-[19px] text-text" numberOfLines={1}>
         {item ? (item.n ? `${item.n}. ${item.title}` : item.text) : '—'}
       </Text>
     </Pressable>

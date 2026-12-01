@@ -2,7 +2,9 @@ import { memo } from 'react';
 import { Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
+import { Eyebrow } from '@/components/ui';
 import { formatDate, weekday } from '@/features/prayer/format';
+import { useTheme } from '@/theme/ThemeProvider';
 
 import { nextReligiousDay } from './religiousDays';
 
@@ -11,8 +13,9 @@ const HICRI_AYLAR = [
   'Recep', 'Şâban', 'Ramazan', 'Şevval', 'Zilkade', 'Zilhicce',
 ];
 
-/** Yaklaşan kandil / bayram ve kalan gün. */
+/** Yaklaşan kandil / bayram ve kalan gün: solunda safir şerit olan düz kart. */
 export const UpcomingDayCard = memo(function UpcomingDayCard({ today }: { today: Date }) {
+  const { colors } = useTheme();
   const next = nextReligiousDay(today);
   if (!next) return null;
 
@@ -24,27 +27,29 @@ export const UpcomingDayCard = memo(function UpcomingDayCard({ today }: { today:
     <View
       accessible
       accessibilityLabel={`Yaklaşan dinî gün: ${next.names.join(' ve ')}, ${dateLine}. ${left ?? `${next.daysLeft} gün kaldı`}`}
-      className="flex-row items-center gap-3.5 rounded-card bg-panel px-4 py-3.5">
-      <View className="h-11 w-11 items-center justify-center rounded-[14px] bg-on-panel/10">
-        <Svg width={24} height={24} viewBox="0 0 24 24">
-          <Path d="M14.5 3.5a8.5 8.5 0 1 0 6 14.5A7 7 0 0 1 14.5 3.5z" fill="#E9C978" />
-          <Path d="M18 4l.7 1.6 1.6.7-1.6.7L18 8.6l-.7-1.6-1.6-.7 1.6-.7z" fill="#E9C978" />
-        </Svg>
-      </View>
+      className="flex-row items-center gap-3.5 overflow-hidden rounded-card border border-hairline bg-surface py-3.5 pl-4 pr-4">
+      <View className="absolute bottom-0 left-0 top-0 w-1 bg-accent" />
+      <Svg width={22} height={22} viewBox="0 0 24 24" style={{ marginLeft: 2 }}>
+        <Path d="M14.5 3.5a8.5 8.5 0 1 0 6 14.5A7 7 0 0 1 14.5 3.5z" fill={colors.accent} />
+      </Svg>
       <View className="min-w-0 flex-1 gap-0.5">
-        <Text className="font-semibold text-[11px] tracking-widest text-panel-accent">YAKLAŞAN DİNÎ GÜN</Text>
-        <Text className="font-semibold text-[15px] text-on-panel">{title}</Text>
-        <Text className="font-sans text-xs text-panel-muted" numberOfLines={1}>
+        <Eyebrow>YAKLAŞAN DİNÎ GÜN</Eyebrow>
+        <Text className="font-medium text-[15px] text-text" numberOfLines={1}>
+          {title}
+        </Text>
+        <Text className="font-sans text-[11.5px] text-muted" numberOfLines={1}>
           {dateLine}
         </Text>
       </View>
       <View className="items-center">
         {left ? (
-          <Text className="font-bold text-lg text-on-panel">{left}</Text>
+          <Text className="font-medium text-[15px] text-accent">{left}</Text>
         ) : (
           <>
-            <Text className="font-bold text-[28px] leading-8 text-on-panel">{next.daysLeft}</Text>
-            <Text className="font-sans text-xs text-panel-muted">gün</Text>
+            <Text className="font-light text-[26px] leading-7 text-accent" style={{ fontVariant: ['tabular-nums'] }}>
+              {next.daysLeft}
+            </Text>
+            <Text className="font-sans text-[10px] tracking-label text-muted">GÜN</Text>
           </>
         )}
       </View>

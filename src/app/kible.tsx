@@ -6,6 +6,7 @@ import { setStatusBarStyle } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 
+import { Eyebrow, Mark, useShadow, withAlpha } from '@/components/ui';
 import { SkyBackdrop } from '@/features/prayer/components/SkyBackdrop';
 import { dayState, qiblaDirection } from '@/features/prayer/prayerTimes';
 import { usePlace } from '@/features/prayer/useLocation';
@@ -19,6 +20,7 @@ const ALIGN_TOLERANCE = 4; // derece
 
 export default function KibleScreen() {
   const { scheme, colors } = useTheme();
+  const shadow = useShadow();
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const { place } = usePlace();
@@ -92,25 +94,29 @@ export default function KibleScreen() {
             onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
             accessibilityRole="button"
             accessibilityLabel="Geri"
-            className="h-11 w-11 items-center justify-center rounded-full bg-white/20 active:bg-white/30">
+            className="h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-white/10 active:bg-white/20">
             <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
               <Path d="M15 6l-6 6 6 6" />
             </Svg>
           </Pressable>
-          <View className="flex-1 items-center">
-            <Text className="font-semibold text-lg text-white">Kıble</Text>
-            <Text className="font-medium text-xs text-white" numberOfLines={1}>
-              {heading.status === 'ready' && heading.coords ? 'Bulunduğun konum' : place.label}
-            </Text>
+          <View className="flex-1 items-center gap-0.5">
+            <Text className="font-light text-[22px] leading-7 tracking-display text-white">Kıble</Text>
+            <View className="flex-row items-center gap-1.5">
+              <Mark color="#9EC2F5" size={6} opacity={0.9} />
+              <Text className="font-medium text-[10.5px] tracking-label text-white/90" numberOfLines={1}>
+                {(heading.status === 'ready' && heading.coords ? 'Bulunduğun konum' : place.label).toLocaleUpperCase('tr')}
+              </Text>
+              <Mark color="#9EC2F5" size={6} opacity={0.9} />
+            </View>
           </View>
           <View className="w-11" />
         </View>
 
         <View className="mt-5 items-center gap-1 px-6">
-          <Text accessibilityLiveRegion="polite" className="text-center font-bold text-[26px] text-white">
+          <Text accessibilityLiveRegion="polite" className="text-center font-light text-[30px] leading-9 tracking-display text-white">
             {title}
           </Text>
-          <Text className="text-center font-medium text-sm text-white/90">{subtitle}</Text>
+          <Text className="text-center font-sans text-[12.5px] text-white/85">{subtitle}</Text>
         </View>
 
         <View className="mt-3 items-center">
@@ -120,13 +126,13 @@ export default function KibleScreen() {
         <View className="flex-1" />
 
         <View
-          className="mx-4 mt-6 rounded-[22px] bg-surface"
-          style={{ shadowColor: '#14200E', shadowOpacity: 0.12, shadowRadius: 20, shadowOffset: { width: 0, height: 10 }, elevation: 6 }}>
+          className="mx-4 mt-6 rounded-card bg-surface"
+          style={[shadow.raised, { borderWidth: 1, borderColor: colors.hairline }]}>
           <View className="flex-row">
             <Stat label="Kıble açısı" value={`${Math.round(qibla)}°`} />
-            <View className="my-3 w-px bg-divider" />
+            <View className="my-3 w-px bg-hairline" />
             <Stat label="Yönünüz" value={h == null ? '—' : `${Math.round((h + 360) % 360)}°`} />
-            <View className="my-3 w-px bg-divider" />
+            <View className="my-3 w-px bg-hairline" />
             <Stat label="Kâbe’ye" value={`${formatThousands(km)} km`} />
           </View>
           {heading.status === 'ready' && (heading.lowAccuracy || heading.magnetic) ? (
@@ -149,17 +155,19 @@ export default function KibleScreen() {
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <View className="flex-1 items-center gap-0.5 py-4">
-      <Text className="font-sans text-xs text-muted">{label}</Text>
-      <Text className="font-semibold text-lg text-text">{value}</Text>
+    <View className="flex-1 items-center gap-1 py-4">
+      <Eyebrow>{label.toLocaleUpperCase('tr')}</Eyebrow>
+      <Text className="font-light text-[19px] text-text" style={{ fontVariant: ['tabular-nums'] }}>
+        {value}
+      </Text>
     </View>
   );
 }
 
 function Tip({ text, strong }: { text: string; strong?: boolean }) {
   return (
-    <View className="border-t border-divider px-4 py-3">
-      <Text className={`text-center text-xs leading-5 ${strong ? 'font-medium text-label' : 'font-sans text-muted'}`}>{text}</Text>
+    <View className="border-t border-hairline px-4 py-3">
+      <Text className={`text-center text-[11.5px] leading-5 ${strong ? 'font-medium text-label' : 'font-sans text-muted'}`}>{text}</Text>
     </View>
   );
 }

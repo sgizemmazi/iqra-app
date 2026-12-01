@@ -74,11 +74,11 @@ export default function MushafScreen() {
           <Path d="M15 6l-6 6 6 6" />
         </IconButton>
         <View className="flex-1 items-center">
-          <Text className="font-semibold text-base text-text" numberOfLines={1}>
+          <Text className="font-medium text-[15px] leading-[20px] text-text" numberOfLines={1}>
             {surah.tr} Sûresi
           </Text>
-          <Text className="font-sans text-xs text-muted">
-            Sayfa {page} · {juzOf(pageRange(page)[0])}. Cüz
+          <Text className="font-sans text-[10.5px] tracking-label text-muted" style={{ fontVariant: ['tabular-nums'] }}>
+            SAYFA {page} · {juzOf(pageRange(page)[0])}. CÜZ
           </Text>
         </View>
         <IconButton
@@ -97,31 +97,35 @@ export default function MushafScreen() {
       </View>
 
       {settingsOpen && (
-        <View className="mx-3 mb-2 gap-2 rounded-2xl border border-border bg-surface p-2">
-          <View accessibilityRole="tablist" className="flex-row gap-1 rounded-xl bg-divider p-1">
+        <View className="mx-3 mb-2 gap-2 rounded-card border border-hairline bg-surface p-2">
+          <View accessibilityRole="tablist" className="flex-row gap-1 rounded-card border border-hairline bg-bg p-1">
             {(['bilgisayar', 'osmani'] as const).map((sc) => (
               <Pressable
                 key={sc}
                 onPress={() => setScript(sc)}
                 accessibilityRole="tab"
                 accessibilityState={{ selected: script === sc }}
-                className={`min-h-9 flex-1 items-center justify-center rounded-lg ${script === sc ? 'bg-surface' : ''}`}>
-                <Text className={`text-sm ${script === sc ? 'font-semibold text-text' : 'font-medium text-muted'}`}>
+                className={`min-h-9 flex-1 items-center justify-center rounded-md ${
+                  script === sc ? 'bg-surface' : ''
+                }`}>
+                <Text className={`text-[13px] ${script === sc ? 'font-medium text-text' : 'font-sans text-muted'}`}>
                   {sc === 'bilgisayar' ? 'Bilgisayar hattı' : 'Osmanî hat'}
                 </Text>
               </Pressable>
             ))}
           </View>
           <View className="flex-row items-center gap-3">
-          <View accessibilityRole="tablist" className="flex-1 flex-row gap-1 rounded-xl bg-divider p-1">
+          <View accessibilityRole="tablist" className="flex-1 flex-row gap-1 rounded-card border border-hairline bg-bg p-1">
             {(['mushaf', 'meal'] as const).map((m) => (
               <Pressable
                 key={m}
                 onPress={() => setMode(m)}
                 accessibilityRole="tab"
                 accessibilityState={{ selected: mode === m }}
-                className={`min-h-9 flex-1 items-center justify-center rounded-lg ${mode === m ? 'bg-surface' : ''}`}>
-                <Text className={`text-sm ${mode === m ? 'font-semibold text-text' : 'font-medium text-muted'}`}>
+                className={`min-h-9 flex-1 items-center justify-center rounded-md ${
+                  mode === m ? 'bg-surface' : ''
+                }`}>
+                <Text className={`text-[13px] ${mode === m ? 'font-medium text-text' : 'font-sans text-muted'}`}>
                   {m === 'mushaf' ? 'Mushaf' : 'Meal'}
                 </Text>
               </Pressable>
@@ -133,16 +137,16 @@ export default function MushafScreen() {
               disabled={fontSize <= FONT_MIN}
               accessibilityRole="button"
               accessibilityLabel="Yazıyı küçült"
-              className="h-11 w-11 items-center justify-center rounded-xl bg-divider active:opacity-70">
-              <Text className="font-semibold text-sm text-text">A−</Text>
+              className="h-11 w-11 items-center justify-center rounded-card border border-hairline bg-bg active:opacity-70">
+              <Text className="font-medium text-[14px] text-text">A−</Text>
             </Pressable>
             <Pressable
               onPress={() => setFontSize(fontSize + 2)}
               disabled={fontSize >= FONT_MAX}
               accessibilityRole="button"
               accessibilityLabel="Yazıyı büyüt"
-              className="h-11 w-11 items-center justify-center rounded-xl bg-divider active:opacity-70">
-              <Text className="font-semibold text-lg text-text">A+</Text>
+              className="h-11 w-11 items-center justify-center rounded-card border border-hairline bg-bg active:opacity-70">
+              <Text className="font-medium text-[18px] text-text">A+</Text>
             </Pressable>
           </View>
           </View>
@@ -182,16 +186,16 @@ export default function MushafScreen() {
           <Svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke={colors.muted} strokeWidth={2} strokeLinecap="round">
             <Path d="M15 6l-6 6 6 6" />
           </Svg>
-          <Text className="font-medium text-[13px] text-muted">Sonraki</Text>
+          <Text className="font-sans text-[12px] text-muted">Sonraki</Text>
         </Pressable>
-        <Text className="font-sans text-xs text-muted">{first.ayah}. ayetten başlar</Text>
+        <Text className="font-sans text-[10.5px] tracking-wide text-muted">{first.ayah}. ayetten başlar</Text>
         <Pressable
           onPress={() => goTo(page - 1)}
           disabled={page <= 1}
           accessibilityRole="button"
           accessibilityLabel="Önceki sayfa"
           className="min-h-11 flex-row items-center gap-1 px-2 active:opacity-60">
-          <Text className="font-medium text-[13px] text-muted">Önceki</Text>
+          <Text className="font-sans text-[12px] text-muted">Önceki</Text>
           <Svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke={colors.muted} strokeWidth={2} strokeLinecap="round">
             <Path d="M9 6l6 6-6 6" />
           </Svg>

@@ -3,6 +3,7 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Rule, SectionHeader } from '@/components/ui';
 import type { Direction } from '@/features/hifz/plan';
 import { useHifzStore } from '@/features/hifz/store';
 
@@ -18,10 +19,13 @@ export default function HifzSettings() {
   return (
     <SafeAreaView className="flex-1 bg-bg">
       <View className="flex-row items-center justify-between px-4 pb-2 pt-2">
-        <Text className="font-bold text-xl text-text">Hafızlık ayarları</Text>
+        <Text className="font-light text-[26px] leading-[30px] tracking-display text-text">Hafızlık ayarları</Text>
         <Pressable onPress={() => router.back()} accessibilityRole="button" className="min-h-11 justify-center px-2">
-          <Text className="font-semibold text-base text-accent">Bitti</Text>
+          <Text className="font-medium text-[14px] text-accent">Bitti</Text>
         </Pressable>
+      </View>
+      <View className="mx-4">
+        <Rule />
       </View>
       <ScrollView contentContainerStyle={{ padding: 16, gap: 22 }}>
         <Section title="Günlük ders" note="Her gün ezberlenecek yeni sayfa sayısı.">
@@ -51,8 +55,8 @@ export default function HifzSettings() {
               } else setConfirm(true);
             }}
             accessibilityRole="button"
-            className={`min-h-12 items-center justify-center rounded-2xl border px-4 active:opacity-80 ${confirm ? 'border-warning bg-warning' : 'border-border bg-surface'}`}>
-            <Text className={`font-semibold text-[15px] ${confirm ? 'text-white' : 'text-warning'}`}>
+            className={`min-h-12 items-center justify-center rounded-card border px-4 active:opacity-80 ${confirm ? 'border-warning bg-warning' : 'border-hairline bg-surface'}`}>
+            <Text className={`font-medium text-[14px] ${confirm ? 'text-white' : 'text-warning'}`}>
               {confirm ? 'Emin misin? Sıfırlamak için tekrar dokun' : 'İlerlemeyi sıfırla'}
             </Text>
           </Pressable>
@@ -64,10 +68,10 @@ export default function HifzSettings() {
 
 function Section({ title, note, children }: { title: string; note: string; children: React.ReactNode }) {
   return (
-    <View className="gap-2">
-      <Text className="font-semibold text-[17px] text-text">{title}</Text>
+    <View className="gap-2.5">
+      <SectionHeader title={title} />
       {children}
-      <Text className="font-sans text-[13px] text-muted">{note}</Text>
+      <Text className="font-sans text-[11.5px] leading-[17px] text-muted">{note}</Text>
     </View>
   );
 }
@@ -82,15 +86,17 @@ function Options<T extends string | number>({
   onChange: (v: T) => void;
 }) {
   return (
-    <View accessibilityRole="radiogroup" className="flex-row gap-1 rounded-2xl bg-divider p-1">
+    <View accessibilityRole="radiogroup" className="flex-row gap-1 rounded-card border border-hairline bg-bg p-1">
       {options.map((o) => (
         <Pressable
           key={String(o.id)}
           onPress={() => onChange(o.id)}
           accessibilityRole="radio"
           accessibilityState={{ selected: value === o.id }}
-          className={`min-h-11 flex-1 items-center justify-center rounded-xl ${value === o.id ? 'bg-surface' : ''}`}>
-          <Text className={`text-sm ${value === o.id ? 'font-semibold text-text' : 'font-medium text-muted'}`}>{o.label}</Text>
+          className={`min-h-11 flex-1 items-center justify-center rounded-md ${
+            value === o.id ? 'bg-surface' : ''
+          }`}>
+          <Text className={`text-[13px] ${value === o.id ? 'font-medium text-text' : 'font-sans text-muted'}`}>{o.label}</Text>
         </Pressable>
       ))}
     </View>

@@ -5,6 +5,7 @@ import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Circle, Path } from 'react-native-svg';
 
+import { Eyebrow, Rule } from '@/components/ui';
 import { searchCities, type City } from '@/content/cities';
 import { useLocationStore, usePlace } from '@/features/prayer/useLocation';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -42,11 +43,14 @@ export default function KonumScreen() {
             <Path d="M6 6l12 12M18 6L6 18" />
           </Svg>
         </Pressable>
-        <Text className="flex-1 text-center font-semibold text-lg text-text">Konum seç</Text>
+        <Text className="flex-1 text-center font-medium text-[16px] text-text">Konum seç</Text>
         <View className="w-11" />
       </View>
+      <View className="mx-4 mt-1">
+        <Rule />
+      </View>
 
-      <View className="mx-4 mt-2 min-h-12 flex-row items-center gap-2.5 rounded-2xl border border-border bg-surface px-3.5">
+      <View className="mx-4 mt-3 min-h-11 flex-row items-center gap-2.5 rounded-card border border-hairline bg-surface px-3.5">
         <Svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke={colors.muted} strokeWidth={2} strokeLinecap="round" style={{ flexShrink: 0 }}>
           <Circle cx={11} cy={11} r={7} />
           <Path d="M20 20l-4-4" />
@@ -84,7 +88,9 @@ export default function KonumScreen() {
                 onPress={pickDevice}
                 accessibilityRole="radio"
                 accessibilityState={{ checked: autoSelected }}
-                className={`min-h-16 flex-row items-center gap-3 rounded-2xl px-4 ${autoSelected ? 'bg-accent-soft' : 'border border-border bg-surface'}`}>
+                className={`min-h-16 flex-row items-center gap-3 rounded-card border px-4 ${
+                  autoSelected ? 'border-accent bg-accent-soft' : 'border-hairline bg-surface'
+                }`}>
                 <View className="h-10 w-10 items-center justify-center rounded-full bg-accent">
                   <Svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke={colors['on-accent']} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
                     <Path d="M12 2v3M12 19v3M2 12h3M19 12h3" />
@@ -93,8 +99,8 @@ export default function KonumScreen() {
                   </Svg>
                 </View>
                 <View className="flex-1">
-                  <Text className="font-semibold text-[15px] text-text">Mevcut konumumu kullan</Text>
-                  <Text className="font-sans text-xs text-muted" numberOfLines={1}>
+                  <Text className="font-medium text-[15px] text-text">Mevcut konumumu kullan</Text>
+                  <Text className="font-sans text-[11.5px] text-muted" numberOfLines={1}>
                     {autoSelected
                       ? status === 'denied'
                         ? 'Konum izni kapalı, İstanbul kullanılıyor'
@@ -104,7 +110,10 @@ export default function KonumScreen() {
                 </View>
                 {autoSelected && <Check color={colors.accent} />}
               </Pressable>
-              <Text className="mt-5 px-1 font-semibold text-xs tracking-widest text-muted">İLLER</Text>
+              <View className="mt-5 flex-row items-center gap-2.5 px-1">
+                <Eyebrow>İLLER</Eyebrow>
+                <View className="h-px flex-1 bg-hairline" />
+              </View>
             </View>
           )
         }
@@ -124,7 +133,7 @@ export default function KonumScreen() {
                   {String(item.plate).padStart(2, '0')}
                 </Text>
               </View>
-              <Text className={`flex-1 text-base ${selected ? 'font-semibold text-accent' : 'font-sans text-text'}`}>{item.name}</Text>
+              <Text className={`flex-1 text-[14.5px] ${selected ? 'font-medium text-accent' : 'font-sans text-text'}`}>{item.name}</Text>
               {selected && <Check color={colors.accent} />}
             </Pressable>
           );

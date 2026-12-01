@@ -1,162 +1,118 @@
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
-import { Link, router, useFocusEffect } from 'expo-router';
-import { setStatusBarStyle } from 'expo-status-bar';
+import { useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
+import { Animated, Image, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Circle, Path } from 'react-native-svg';
-
-import { useTabBarSpace } from '@/components/FloatingTabBar';
-import { ContinueCards } from '@/features/home/ContinueCards';
-import { DailyCards } from '@/features/home/DailyCards';
-import { PrayerTracker } from '@/features/home/PrayerTracker';
-import { UpcomingDayCard } from '@/features/home/UpcomingDayCard';
-import { CountdownRing } from '@/features/prayer/components/CountdownRing';
-import { CARD_STEP, PrayerCarousel } from '@/features/prayer/components/PrayerCarousel';
-import { SkyBackdrop } from '@/features/prayer/components/SkyBackdrop';
-import { formatDate } from '@/features/prayer/format';
-import { formatHijri } from '@/features/prayer/hijri';
-import { usePrayerAlerts } from '@/features/prayer/notificationPrefs';
-import { dayState, qiblaDirection, type DayState } from '@/features/prayer/prayerTimes';
-import { ringState } from '@/features/prayer/ringState';
+import { BeadsIcon, BookIcon, BookmarkCheckIcon, MosqueIcon, ScrollIcon } from '@/components/icons';
+import { dayState } from '@/features/prayer/prayerTimes';
+import { formatClock } from '@/features/prayer/format';
 import { usePlace } from '@/features/prayer/useLocation';
 import { useNow } from '@/features/prayer/useNow';
-import { useTheme } from '@/theme/ThemeProvider';
+import { useQuranStore } from '@/features/quran/store';
+import { locate, pageRange, SURAHS } from '@/features/quran/data';
+import { openPage } from '@/features/quran/navigation';
+import { PrayerTracker } from '@/features/home/PrayerTracker';
 
-export default function VakitlerScreen() {
+const scenes = [
+  require('../../../assets/home/arch.png'),
+  require('../../../assets/home/harbor.png'),
+  require('../../../assets/home/skyline.png'),
+];
+const ink = '#141d56';
+const coral = '#ffa09e';
+const links = [
+  { title: 'Kur’an oku', icon: BookIcon, route: '/kuran' },
+  { title: 'Hadis oku', icon: ScrollIcon, route: '/hadis' },
+  { title: 'Hafızlık', icon: BookmarkCheckIcon, route: '/hafizlik' },
+  { title: 'Zikir listem', icon: BeadsIcon, route: '/zikir' },
+] as const;
+
+export default function HomeScreen() {
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
-  const tabBarSpace = useTabBarSpace();
-  const { scheme, colors } = useTheme();
-  // Sayfa yalnızca 15 sn'de bir yenilenir; saniyelik geri sayım sadece halkanın içinde akar
-  const now = useNow(15_000);
+  const tall = Math.max(360, height - insets.top);
+  const short = Math.min(204, tall * 0.34);
+  const travel = tall - short;
+  const offset = useRef(new Animated.Value(0)).current;
+  const scroll = useRef<ComponentRef<typeof Animated.ScrollView>>(null);
+  const blend = (values: number[]) => offset.interpolate({
+    inputRange: [0, travel * 0.55, travel], outputRange: values, extrapolate: 'clamp',
+  });
   const { place, status } = usePlace();
-  const loadAlerts = usePrayerAlerts((s) => s.load);
+  const minute = Math.floor(useNow(15000).getTime() / 60000);
+  const state = useMemo(() => dayState(place, new Date(minute * 60000)), [place, minute]);
+  const [choice, setChoice] = useState<{ index: number; period: number }>();
+  const current = choice?.period === +state.next.time ? choice.index : state.nextIndex;
+  const prayer = state.today[current] ?? state.next;
+  const { lastPage, bookmarks, toggleBookmark, load } = useQuranStore();
+  useEffect(() => { void load(); }, [load]);
+  const page = lastPage ?? 1;
+  const verse = locate(pageRange(page)[0]);
+  const saved = bookmarks.includes(page);
 
-  useEffect(() => {
-    loadAlerts();
-  }, [loadAlerts]);
-
-  // Gökyüzünün üstünde açık renk durum çubuğu; sekmeden çıkınca temaya dön
-  useFocusEffect(
-    useCallback(() => {
-      setStatusBarStyle('light');
-      return () => setStatusBarStyle(scheme === 'dark' ? 'light' : 'dark');
-    }, [scheme]),
-  );
-
-  // Vakit hesabını dakikada bir yenile, geri sayım her saniye akar
-  const minuteKey = `${place.latitude},${place.longitude},${now.getFullYear()}-${now.getMonth()}-${now.getDate()} ${now.getHours()}:${now.getMinutes()}`;
-  const state = useMemo(() => dayState(place, now), [minuteKey]);
-
-  // Varsayılan seçim: sıradaki vakit (yatsıdan sonra: yatsı)
-  const defaultIndex = state.nextIndex >= 0 ? state.nextIndex : state.currentIndex;
-  const [selected, setSelected] = useState(defaultIndex);
-  const [followDefault, setFollowDefault] = useState(true);
-
-  // Kartların kaydırma konumu → gök küresinin dönüşü (0 = İmsak … 5 = Yatsı)
-  const scrollX = useRef(new Animated.Value(defaultIndex * CARD_STEP)).current;
-  const position = useMemo(
-    () => scrollX.interpolate({ inputRange: [0, CARD_STEP], outputRange: [0, 1], extrapolate: 'extend' }),
-    [scrollX],
-  );
-
-  // Kullanıcı kaydırmadıysa, vakit girince seçimi de ilerlet
-  useEffect(() => {
-    if (followDefault) setSelected(defaultIndex);
-  }, [defaultIndex, followDefault]);
-
-  const onSelect = useCallback(
-    (i: number) => {
-      setSelected(i);
-      setFollowDefault(i === defaultIndex);
-    },
-    [defaultIndex],
-  );
-
-  const heroH = Math.round(Math.min(480, Math.max(400, height * 0.53)));
-  const qibla = Math.round(qiblaDirection(place));
-  // Halka, altındaki cami silüetine değmeyecek kadar büyür
-  const ringSize = Math.round(Math.min(210, Math.max(164, heroH - 240)));
-
-  return (
-    <ScrollView className="flex-1 bg-bg" contentContainerStyle={{ paddingBottom: tabBarSpace }} showsVerticalScrollIndicator={false}>
-      <View style={{ height: heroH + insets.top }}>
-        <SkyBackdrop position={position} around={selected} width={width} height={heroH + insets.top} fadeTo={colors.bg} />
-
-        <View style={{ paddingTop: insets.top + 8 }} className="flex-row items-center justify-between px-4">
-          <Pressable
-            onPress={() => router.push('/konum')}
-            accessibilityRole="button"
-            accessibilityLabel={`Konum: ${place.label}. Konum seç`}
-            className="h-11 w-11 items-center justify-center">
-            <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-              <Path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" />
-              <Circle cx={12} cy={9.5} r={2.5} />
-            </Svg>
-          </Pressable>
-          <View className="flex-1 items-center gap-0.5">
-            <Text className="font-semibold text-lg text-white" numberOfLines={1}>
-              {status === 'loading' && place.source === 'default' ? 'Konum alınıyor…' : place.label}
-            </Text>
-            <Text className="font-medium text-xs text-white" numberOfLines={1}>
-              {formatDate(now)} · {formatHijri(now)}
-            </Text>
+  return <View style={{ flex: 1, backgroundColor: '#172c72', paddingTop: insets.top }}>
+    <Animated.ScrollView ref={scroll} scrollEventThrottle={16} showsVerticalScrollIndicator={false}
+      onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: offset } } }], { useNativeDriver: false })}>
+      <View style={{ height: tall }} />
+      <View style={[s.body, { minHeight: tall - short, paddingBottom: insets.bottom + 24 }]}>
+        <View style={s.strip}>{state.today.map((item, index) =>
+          <Pressable key={item.key} accessibilityRole="tab" accessibilityState={{ selected: current === index }}
+            onPress={() => setChoice({ index, period: +state.next.time })} style={[s.time, current === index && s.active]}>
+            <Text style={s.small}>{item.name}</Text><Text style={s.bold}>{formatClock(item.time)}</Text>
+          </Pressable>)}</View>
+        <View style={s.card}>
+          <Image source={require('../../../assets/home/reading.png')} style={s.bookArt} />
+          <View style={{ width: '56%', gap: 6 }}>
+            <Text style={s.bold}>{lastPage ? 'Kaldığın yer' : 'Kur’an yolculuğun'}</Text>
+            <Text style={s.title}>{SURAHS[verse.surah - 1]?.tr} Suresi</Text>
+            <Text style={s.small}>{verse.surah}. Sure · {verse.ayah}. Ayet</Text>
+            <Pressable style={s.cta} onPress={() => openPage(page)}><Text style={s.bold}>{lastPage ? 'Devam et' : 'Okumaya başla'} →</Text></Pressable>
           </View>
-          <Link href="/kible" asChild>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={`Kıble pusulasını aç. Kıble yönü ${qibla} derece`}
-              className="h-11 min-w-11 items-center justify-center rounded-[14px] bg-white/20 px-2 active:bg-white/30">
-              <Text className="font-medium text-[10px] text-white">Kıble</Text>
-              <Text className="font-semibold text-[13px] text-white">{qibla}°</Text>
-            </Pressable>
-          </Link>
+          <Pressable accessibilityLabel="Sayfa imi" accessibilityRole="button" accessibilityState={{ selected: saved }} onPress={() => toggleBookmark(page)} style={s.mark}><BookmarkCheckIcon color={ink} filled={saved} size={22}/></Pressable>
         </View>
-
-        <View className="mt-4 items-center">
-          <LiveRing state={state} selected={selected} size={ringSize} />
-        </View>
+        <Text style={s.title}>Günlük rutin</Text>
+        <View style={s.row}>{links.map(({ title, icon: Icon, route }) =>
+          <Pressable key={route} style={s.tile} onPress={() => router.push(route)}><Icon color={ink}/><Text style={s.small}>{title}</Text></Pressable>)}</View>
+        <View style={s.strip}>{[
+          { title: 'Ana Sayfa', icon: MosqueIcon, action: () => scroll.current?.scrollTo({ y: 0 }) },
+          { title: 'Kur’an', icon: BookIcon, action: () => router.push('/kuran') },
+          { title: 'Namaz', icon: MosqueIcon, action: () => scroll.current?.scrollToEnd() },
+          { title: 'Kıble', icon: BeadsIcon, action: () => router.push('/kible') },
+          { title: 'Ayarlar', icon: BookmarkCheckIcon, action: () => router.push('/hafizlik-ayarlar') },
+        ].map(({ title, icon: Icon, action }, i) => <Pressable key={title} onPress={action} style={s.time}><Icon size={21} color={i ? ink : '#c95153'}/><Text style={s.small}>{title}</Text></Pressable>)}</View>
+        <PrayerTracker today={state.today} now={new Date(minute * 60000)}/>
       </View>
-
-      <View style={{ marginTop: -96 }}>
-        <PrayerCarousel
-          prayers={state.today}
-          selected={selected}
-          currentIndex={state.currentIndex}
-          nextIndex={state.nextIndex}
-          width={width}
-          scrollX={scrollX}
-          onSelect={onSelect}
-        />
-      </View>
-
-      {status === 'denied' && (
-        <Text className="mx-5 -mt-2 mb-3 font-sans text-xs text-muted">
-          Konum izni verilmediği için İstanbul vakitleri gösteriliyor. Başka bir il seçmek için sol üstteki konum simgesine dokun.
-        </Text>
-      )}
-
-      <HomeSections state={state} now={now} />
-    </ScrollView>
-  );
+    </Animated.ScrollView>
+    <Animated.View pointerEvents="box-none" style={[s.hero, { top: insets.top, height: blend([tall, tall - travel * 0.55, short]) }]}>
+      {scenes.map((source, i) => <Animated.Image key={i} pointerEvents="none" source={source} resizeMode="stretch"
+        style={[s.art, { opacity: i === 0 ? 1 : i === 1 ? blend([0, 1, 1]) : blend([0, 0, 1]) }]}/>)}
+      <View pointerEvents="box-none" style={s.top}><Text style={s.logo}>iQra</Text><Pressable accessibilityLabel="Kıble pusulası" onPress={() => router.push('/kible')}><Text style={s.tool}>⌖</Text></Pressable><Pressable accessibilityLabel="Ayarlar" onPress={() => router.push('/hafizlik-ayarlar')}><Text style={s.tool}>⚙</Text></Pressable></View>
+      <Animated.View pointerEvents="box-none" style={{ position: 'absolute', left: blend([width * .40, width * .54, 22]), top: blend([tall * .18, tall * .10, 56]) }}>
+        <Pressable accessibilityLabel="Konum seç" onPress={() => router.push('/konum')}><Text numberOfLines={1} style={s.city}>⌖ {place.label}</Text></Pressable>
+        {status === 'denied' && <Text style={s.hint}>Konum izni kapalı</Text>}
+        <Text style={s.hint}>{current === state.nextIndex ? 'Sıradaki vakit' : 'Seçilen vakit'}</Text>
+        <Animated.Text style={[s.name, { fontSize: blend([43, 37, 23]) }]}>{prayer.name}</Animated.Text>
+        <Animated.Text style={[s.hour, { fontSize: blend([44, 36, 24]) }]}>{formatClock(prayer.time)}</Animated.Text>
+      </Animated.View>
+    </Animated.View>
+  </View>;
 }
 
-/** Halka kendi saniyelik saatiyle çalışır: sayfanın geri kalanı her saniye yeniden çizilmez. */
-const LiveRing = memo(function LiveRing({ state, selected, size }: { state: DayState; selected: number; size: number }) {
-  const now = useNow(1000);
-  return <CountdownRing ring={ringState(state, selected, now)} size={size} />;
-});
-
-/** Alt bölümler: yalnızca vakit durumu ya da gün değişince yeniden çizilir (kaydırırken değil). */
-const HomeSections = memo(function HomeSections({ state, now }: { state: DayState; now: Date }) {
-  const dayKey = `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}`;
-  const day = useMemo(() => new Date(now), [dayKey]);
-  return (
-    <View className="gap-[22px] px-4 pt-1">
-      <PrayerTracker today={state.today} now={now} />
-      <ContinueCards />
-      <UpcomingDayCard today={day} />
-      <DailyCards date={day} noon={state.today[2]!.time} />
-    </View>
-  );
+const s = StyleSheet.create({
+  hero: { position: 'absolute', left: 0, right: 0, overflow: 'hidden' },
+  art: { position: 'absolute', width: '100%', height: '100%' },
+  top: { flexDirection: 'row', alignItems: 'center', gap: 16, paddingHorizontal: 22, height: 52 },
+  logo: { flex: 1, color: 'white', fontFamily: 'Poppins_600SemiBold', fontSize: 29 },
+  tool: { fontSize: 22, color: 'white', padding: 4 },
+  city: { color: 'white', fontSize: 16, fontWeight: '600', paddingVertical: 4 },
+  hint: { color: '#fff', fontSize: 14 }, name: { color: 'white', fontWeight: '700' }, hour: { color: 'white', fontVariant: ['tabular-nums'] },
+  body: { backgroundColor: '#d9d1f0', padding: 14, gap: 14 },
+  row: { flexDirection: 'row', gap: 7 }, strip: { flexDirection: 'row', backgroundColor: '#eee9fb', borderRadius: 19, padding: 5 },
+  time: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 4, paddingVertical: 10, borderRadius: 14 },
+  small: { fontSize: 12, color: ink }, bold: { fontSize: 14, fontWeight: '600', color: ink }, active: { backgroundColor: coral },
+  card: { borderRadius: 23, backgroundColor: '#ddd6f3', borderWidth: 1, borderColor: '#f6f2ff', overflow: 'hidden', minHeight: 192, padding: 16, justifyContent: 'center' },
+  bookArt: { position: 'absolute', right: 0, top: 0, height: '100%', width: '47%' },
+  title: { fontSize: 23, color: ink, fontWeight: '700' },
+  cta: { alignSelf: 'flex-start', backgroundColor: coral, paddingHorizontal: 13, paddingVertical: 10, marginTop: 12, borderRadius: 20 },
+  mark: { position: 'absolute', right: 8, bottom: 8, borderRadius: 22, backgroundColor: '#eee9fb', padding: 10 },
+  tile: { flex: 1, minHeight: 74, borderRadius: 16, backgroundColor: '#eae5f7', alignItems: 'center', justifyContent: 'center', gap: 6 },
 });

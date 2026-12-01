@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Circle, Path } from 'react-native-svg';
 
 import { useTabBarSpace } from '@/components/FloatingTabBar';
+import { Card, Eyebrow, Rule, ScreenTitle, SectionHeader } from '@/components/ui';
 import { HadithActions, HadithRow } from '@/features/hadith/components';
 import { hadithOfDay, KIRK_HADIS, searchHadiths, TOPICS } from '@/features/hadith/data';
 import { useHadithStore } from '@/features/hadith/store';
@@ -30,9 +31,9 @@ export default function HadisScreen() {
   return (
     <SafeAreaView edges={['top']} className="flex-1 bg-bg">
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: tabBarSpace, gap: 16 }}>
-        <Text className="font-bold text-2xl text-text">Hadisler</Text>
+        <ScreenTitle title="Hadisler" subtitle="Günün hadisi, Nevevî Kırk Hadis ve konular" />
 
-        <View className="min-h-12 flex-row items-center gap-2.5 rounded-2xl border border-border bg-surface px-3.5">
+        <View className="min-h-11 flex-row items-center gap-2.5 rounded-card border border-hairline bg-surface px-3.5">
           <Svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke={colors.muted} strokeWidth={2} strokeLinecap="round">
             <Circle cx={11} cy={11} r={7} />
             <Path d="M20 20l-4-4" />
@@ -59,7 +60,7 @@ export default function HadisScreen() {
 
         {query.trim() ? (
           <View>
-            <Text className="pb-1 font-sans text-[13px] text-muted">{results.length} sonuç</Text>
+            <Text className="pb-1 font-sans text-[12px] tracking-wide text-muted">{results.length} sonuç</Text>
             {results.map((h) => (
               <View key={h.id} className="border-b border-divider">
                 <HadithRow hadith={h} />
@@ -69,29 +70,27 @@ export default function HadisScreen() {
           </View>
         ) : (
           <>
-            <View
-              accessibilityLabel="Günün hadisi"
-              className="gap-3 rounded-card border border-border bg-surface p-[18px]"
-              style={{ shadowColor: '#14200E', shadowOpacity: 0.06, shadowRadius: 16, shadowOffset: { width: 0, height: 6 }, elevation: 2 }}>
+            <Card accessibilityLabel="Günün hadisi" className="gap-3 p-[18px]">
               <View className="flex-row items-center justify-between">
-                <Text className="font-semibold text-xs tracking-wider text-label">GÜNÜN HADİSİ</Text>
-                <Text className="font-sans text-xs text-muted">
+                <Eyebrow>GÜNÜN HADİSİ</Eyebrow>
+                <Text className="font-sans text-[11.5px] tracking-wide text-muted">
                   {now.getDate()} {MONTHS[now.getMonth()]}
                 </Text>
               </View>
+              <Rule />
               {today.arabic ? (
                 <Text className="font-naskh text-[22px] text-arabic" style={{ lineHeight: 44, textAlign: 'right', writingDirection: 'rtl' }}>
                   {today.arabic}
                 </Text>
               ) : null}
-              <Text className="font-medium text-[17px] leading-[26px] text-text">“{today.text}”</Text>
-              <Text className="font-sans text-[13px] text-muted">{today.source}</Text>
+              <Text className="font-sans text-[14.5px] leading-[24px] text-text">{today.text}</Text>
+              <Text className="font-sans text-[11px] tracking-label text-muted">{today.source.toLocaleUpperCase('tr')}</Text>
               <HadithActions hadith={today} />
-            </View>
+            </Card>
 
-            <View className="gap-2">
-              <Text className="font-semibold text-[17px] text-text">Koleksiyonlar</Text>
-              <View className="overflow-hidden rounded-[18px] border border-border bg-surface">
+            <View className="gap-2.5">
+              <SectionHeader title="Koleksiyonlar" />
+              <View className="overflow-hidden rounded-card border border-hairline bg-surface">
                 <CollectionRow
                   badge="40"
                   tone="accent"
@@ -109,16 +108,16 @@ export default function HadisScreen() {
               </View>
             </View>
 
-            <View className="gap-2">
-              <Text className="font-semibold text-[17px] text-text">Konular</Text>
+            <View className="gap-2.5">
+              <SectionHeader title="Konular" />
               <View className="flex-row flex-wrap gap-2">
                 {TOPICS.map((t) => (
                   <Pressable
                     key={t}
                     onPress={() => router.push({ pathname: '/hadisler/liste', params: { konu: t } })}
                     accessibilityRole="link"
-                    className="min-h-11 justify-center rounded-full border border-border bg-surface px-4 active:bg-panel">
-                    <Text className="font-medium text-sm text-text">{t}</Text>
+                    className="min-h-9 justify-center rounded-card border border-hairline bg-surface px-3.5 active:bg-accent-soft">
+                    <Text className="font-sans text-[12.5px] text-text">{t}</Text>
                   </Pressable>
                 ))}
               </View>
@@ -144,12 +143,13 @@ function CollectionRow({
   onPress: () => void;
 }) {
   const { colors } = useTheme();
-  const c = tone === 'accent' ? colors['accent-strong'] : colors.label;
+  const c = tone === 'accent' ? colors.accent : colors.label;
+
   return (
     <Pressable onPress={onPress} accessibilityRole="link" accessibilityLabel={`${title}, ${subtitle}`} className="min-h-[60px] flex-row items-center gap-3 px-3.5 py-2.5 active:bg-divider">
-      <View className={`h-9 w-9 items-center justify-center rounded-[10px] ${tone === 'accent' ? 'bg-accent-soft' : 'bg-label/15'}`}>
+      <View className={`h-9 w-9 items-center justify-center rounded-full ${tone === 'accent' ? 'bg-accent-soft' : 'bg-platinum-soft'}`}>
         {badge ? (
-          <Text className="font-bold text-[13px]" style={{ color: c }}>
+          <Text className="font-medium text-[13px]" style={{ color: c }}>
             {badge}
           </Text>
         ) : (
@@ -160,7 +160,7 @@ function CollectionRow({
       </View>
       <View className="flex-1">
         <Text className="font-medium text-[15px] text-text">{title}</Text>
-        <Text className="font-sans text-xs text-muted">{subtitle}</Text>
+        <Text className="font-sans text-[11.5px] text-muted">{subtitle}</Text>
       </View>
       <Svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke={colors.muted} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
         <Path d="M9 6l6 6-6 6" />

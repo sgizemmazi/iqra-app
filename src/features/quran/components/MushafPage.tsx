@@ -8,7 +8,8 @@ import { AyahRosette } from './AyahRosette';
 import { arabicNumber, BISMILLAH, juzOf, locate, pageRange, quranMeal, quranText, simplifyScript, splitAllah, stretchedBismillah, SURAHS, type QuranScript } from '../data';
 import type { ReaderMode } from '../store';
 
-const GOLD = '#B08A3E';
+/** Sayfa çerçevesi: temanın safir/çelik ailesinde */
+const GOLD = '#4A6A9E';
 /** Bilgisayar hattı mushaflarındaki turuncu ayet gülü ve lafza-i celâl rengi */
 const ROSE = '#D9822B';
 /** Vakıf (durak) işaretleri */
@@ -68,10 +69,10 @@ export const MushafPage = memo(function MushafPage({ page, mode, fontSize: baseS
     <View style={height ? { width, height } : { width }} className="flex-1 px-3 pb-3">
       <View
         className="flex-1 rounded-md bg-paper p-1.5"
-        style={{ borderWidth: 2, borderColor: GOLD, shadowColor: '#3C2A0A', shadowOpacity: 0.08, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 2 }}>
+        style={{ borderWidth: 2, borderColor: GOLD, shadowColor: colors.shadow, shadowOpacity: scheme === 'dark' ? 0.5 : 0.1, shadowRadius: 16, shadowOffset: { width: 0, height: 6 }, elevation: 2 }}>
         <View className="flex-1 rounded-sm" style={{ borderWidth: 1, borderColor: `${GOLD}99` }}>
           <View className="flex-row items-center justify-between border-b px-3 py-1.5" style={{ borderColor: `${GOLD}55` }}>
-            <Text className="font-medium text-[11px] text-muted">{juz}. Cüz</Text>
+            <Text className="font-sans text-[10px] tracking-label text-muted">{juz}. CÜZ</Text>
             <Text className="font-quran text-[15px] leading-7 text-muted" numberOfLines={1}>
               {SURAHS[locate(start).surah - 1]!.ar}
             </Text>

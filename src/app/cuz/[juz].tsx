@@ -5,6 +5,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 
+import { Rule } from '@/components/ui';
 import { JUZ_COUNT, locate, pageRange, SURAHS } from '@/features/quran/data';
 import { openPage } from '@/features/quran/navigation';
 import { juzPages, juzProgress } from '@/features/hifz/plan';
@@ -43,15 +44,18 @@ export default function JuzScreen() {
           </Svg>
         </Pressable>
         <View className="flex-1">
-          <Text className="font-bold text-xl text-text">{juz}. Cüz</Text>
-          <Text className="font-sans text-[13px] text-muted">
+          <Text className="font-light text-[26px] leading-[30px] tracking-display text-text">{juz}. Cüz</Text>
+          <Text className="font-sans text-[11.5px] text-muted" style={{ fontVariant: ['tabular-nums'] }}>
             Sayfa {a}–{b} · {done}/{total} ezber
           </Text>
         </View>
       </View>
+      <View className="mx-4 pb-1">
+        <Rule />
+      </View>
 
       <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 32, gap: 14 }}>
-        <View className="h-2 overflow-hidden rounded-full bg-divider">
+        <View className="h-1 overflow-hidden rounded-full bg-divider">
           <View className="h-full rounded-full bg-accent" style={{ width: `${(done / total) * 100}%` }} />
         </View>
 
@@ -60,19 +64,19 @@ export default function JuzScreen() {
             onPress={() => setJuz(juz, true)}
             disabled={done === total}
             accessibilityRole="button"
-            className={`min-h-11 flex-1 items-center justify-center rounded-xl bg-accent px-3 active:opacity-80 ${done === total ? 'opacity-50' : ''}`}>
-            <Text className="font-semibold text-sm text-on-accent">Tümünü ezberledim</Text>
+            className={`min-h-11 flex-1 items-center justify-center rounded-card bg-accent px-3 active:opacity-80 ${done === total ? 'opacity-50' : ''}`}>
+            <Text className="font-medium text-[13px] tracking-wide text-on-accent">Tümünü ezberledim</Text>
           </Pressable>
           <Pressable
             onPress={() => setJuz(juz, false)}
             disabled={done === 0}
             accessibilityRole="button"
-            className={`min-h-11 flex-1 items-center justify-center rounded-xl border border-border bg-surface px-3 active:opacity-80 ${done === 0 ? 'opacity-50' : ''}`}>
-            <Text className="font-semibold text-sm text-text">Temizle</Text>
+            className={`min-h-11 flex-1 items-center justify-center rounded-card border border-hairline bg-surface px-3 active:opacity-80 ${done === 0 ? 'opacity-50' : ''}`}>
+            <Text className="font-medium text-[13px] tracking-wide text-text">Temizle</Text>
           </Pressable>
         </View>
 
-        <Text className="font-sans text-[13px] text-muted">Sayfaya dokun: ezberlendi olarak işaretle. Uzun bas: mushafta aç.</Text>
+        <Text className="font-sans text-[11.5px] leading-[17px] text-muted">Sayfaya dokun: ezberlendi olarak işaretle. Uzun bas: mushafta aç.</Text>
 
         <View className="flex-row flex-wrap" style={{ marginHorizontal: -4 }}>
           {pages.map((p) => {
@@ -90,9 +94,13 @@ export default function JuzScreen() {
                   accessibilityState={{ checked: on }}
                   accessibilityLabel={`Sayfa ${p}, ${s.tr}`}
                   accessibilityHint="Uzun basınca mushafta açılır"
-                  className={`min-h-[60px] items-center justify-center rounded-xl px-1 active:opacity-70 ${on ? 'bg-accent' : 'border border-border bg-surface'}`}>
-                  <Text className={`font-bold text-base ${on ? 'text-on-accent' : 'text-text'}`}>{p}</Text>
-                  <Text className={`font-sans text-[11px] ${on ? 'text-on-accent' : 'text-muted'}`} numberOfLines={1}>
+                  className={`min-h-[60px] items-center justify-center rounded-card px-1 active:opacity-70 ${
+                    on ? 'bg-accent' : 'border border-hairline bg-surface'
+                  }`}>
+                  <Text className={`font-light text-[17px] ${on ? 'text-on-accent' : 'text-text'}`} style={{ fontVariant: ['tabular-nums'] }}>
+                    {p}
+                  </Text>
+                  <Text className={`font-sans text-[10px] ${on ? 'text-on-accent' : 'text-muted'}`} numberOfLines={1}>
                     {s.tr}
                   </Text>
                 </Pressable>

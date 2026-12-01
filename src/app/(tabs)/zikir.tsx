@@ -1,11 +1,12 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Platform, Pressable, ScrollView, Text, View, type LayoutChangeEvent, type ScrollViewInstance } from 'react-native';
+import { Animated, Image, Platform, Pressable, ScrollView, Text, View, type LayoutChangeEvent, type ScrollViewInstance } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Circle, Defs, Path, RadialGradient, Stop } from 'react-native-svg';
 
 import { useTabBarSpace } from '@/components/FloatingTabBar';
+import { ScreenTitle, useShadow, withAlpha } from '@/components/ui';
 import { dailyDhikrs } from '@/content/dailyContent';
 import { TARGETS, TESBIH_TARGET, TESBIHAT, targetOf, totalOf, useDhikrStore } from '@/features/dhikr/store';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -37,43 +38,48 @@ export default function ZikirScreen() {
 
   return (
     <SafeAreaView edges={['top']} className="flex-1 bg-bg">
-      <View className="flex-1 gap-3 pt-2" style={{ paddingBottom: tabBarSpace - 8 }}>
-        <View className="flex-row items-center justify-between pl-4 pr-3">
-          <View>
-            <Text className="font-bold text-2xl text-text">Zikir</Text>
-            <Text className="font-sans text-[13px] text-muted" style={{ fontVariant: ['tabular-nums'] }}>
-              Bugün toplam {total}
-            </Text>
-          </View>
-          <View className="flex-row gap-1">
-            <Pressable
-              onPress={toggleHaptics}
-              accessibilityRole="switch"
-              accessibilityState={{ checked: haptics }}
-              accessibilityLabel="Titreşim"
-              className={`h-11 w-11 items-center justify-center rounded-2xl border ${haptics ? 'border-accent bg-accent' : 'border-border bg-surface'}`}>
-              <Svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke={haptics ? colors['on-accent'] : colors.text} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
-                <Path d="M8 4h8v16H8z" />
-                <Path d="M4 8v8M20 8v8" />
-              </Svg>
-            </Pressable>
-            <Pressable
-              onPress={resetSelected}
-              accessibilityRole="button"
-              accessibilityLabel="Seçili zikri sıfırla"
-              className="h-11 w-11 items-center justify-center rounded-2xl border border-border bg-surface active:opacity-70">
-              <Svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke={colors.text} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
-                <Path d="M4 12a8 8 0 1 0 2.5-5.8" />
-                <Path d="M4 4v4h4" />
-              </Svg>
-            </Pressable>
-          </View>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ gap: 14, paddingTop: 8, paddingBottom: tabBarSpace + 12 }}>
+        <View className="px-4">
+          <ScreenTitle
+            title="Zikir"
+            art="harbor"
+            subtitle={`Bugün toplam ${total}`}
+            right={
+              <View className="flex-row gap-2">
+                <Pressable
+                  onPress={toggleHaptics}
+                  accessibilityRole="switch"
+                  accessibilityState={{ checked: haptics }}
+                  accessibilityLabel="Titreşim"
+                  className={`h-10 w-10 items-center justify-center rounded-card border ${
+                    haptics ? 'border-accent bg-accent' : 'border-hairline bg-surface'
+                  }`}>
+                  <Svg width={19} height={19} viewBox="0 0 24 24" fill="none" stroke={haptics ? colors['on-accent'] : colors.text} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+                    <Path d="M8 4h8v16H8z" />
+                    <Path d="M4 8v8M20 8v8" />
+                  </Svg>
+                </Pressable>
+                <Pressable
+                  onPress={resetSelected}
+                  accessibilityRole="button"
+                  accessibilityLabel="Seçili zikri sıfırla"
+                  className="h-10 w-10 items-center justify-center rounded-card border border-hairline bg-surface active:bg-accent-soft">
+                  <Svg width={19} height={19} viewBox="0 0 24 24" fill="none" stroke={colors.text} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+                    <Path d="M4 12a8 8 0 1 0 2.5-5.8" />
+                    <Path d="M4 4v4h4" />
+                  </Svg>
+                </Pressable>
+              </View>
+            }
+          />
         </View>
 
-        <Chips selected={selected} onSelect={select} />
         <Counter />
+        <Text className="px-4 font-semibold text-lg text-text">Zikir seçimi</Text>
+        <Chips selected={selected} onSelect={select} />
+        <Text className="px-4 font-medium text-sm text-muted">{selected === 'tesbihat' ? 'Tesbihat adımları' : 'Tur hedefi'}</Text>
         {selected === 'tesbihat' ? <TesbihatSteps /> : <TargetPicker id={selected} />}
-      </View>
+      </ScrollView>
     </SafeAreaView>
   );
 }
@@ -107,9 +113,11 @@ const Chips = memo(function Chips({ selected, onSelect }: { selected: string; on
             onPress={() => onSelect(it.id)}
             accessibilityRole="tab"
             accessibilityState={{ selected: on }}
-            className={`min-h-[52px] justify-center rounded-2xl border px-3.5 py-1.5 ${on ? 'border-accent bg-accent' : 'border-border bg-surface'}`}>
-            <Text className={`font-semibold text-sm ${on ? 'text-on-accent' : 'text-text'}`}>{it.name}</Text>
-            <Text className={`font-sans text-xs ${on ? 'text-on-accent/85' : 'text-muted'}`} style={{ fontVariant: ['tabular-nums'] }}>
+            className={`min-h-[50px] justify-center rounded-card border px-3.5 py-1.5 ${
+              on ? 'border-accent bg-accent' : 'border-hairline bg-surface'
+            }`}>
+            <Text className={`font-medium text-[13px] ${on ? 'text-on-accent' : 'text-text'}`}>{it.name}</Text>
+            <Text className={`font-sans text-[11px] ${on ? 'text-on-accent/80' : 'text-muted'}`} style={{ fontVariant: ['tabular-nums'] }}>
               {it.status}
             </Text>
           </Pressable>
@@ -122,6 +130,7 @@ const Chips = memo(function Chips({ selected, onSelect }: { selected: string; on
 /** Ortadaki büyük dokunma alanı: Arapça zikir, 33 boncuklu halka ve sayaç. */
 function Counter() {
   const { colors, scheme } = useTheme();
+  const shadow = useShadow();
   const selected = useDhikrStore((s) => s.selected);
   const step = useDhikrStore((s) => s.step);
   const tesbih = useDhikrStore((s) => s.tesbih);
@@ -153,35 +162,37 @@ function Counter() {
     else if (kind === 'goal') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined);
   }, [tap, haptics, scale]);
 
-  const ring = Math.max(160, Math.min(box.w - 40, box.h - 150, 300));
+  const ring = Math.max(150, Math.min(box.w - 64, 206));
 
   return (
-    <Animated.View style={{ flex: 1, marginHorizontal: 16, transform: [{ scale }] }}>
+    <Animated.View style={{ marginHorizontal: 16, transform: [{ scale }] }}>
       <Pressable
         onPress={onPress}
         onLayout={(e: LayoutChangeEvent) => setBox({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}
         accessibilityRole="button"
         accessibilityLabel={`${name} say, şu an ${n} / ${target}`}
         accessibilityHint="Saymak için dokun"
-        className="flex-1 items-center justify-center gap-2 rounded-[32px] bg-surface"
-        style={{ shadowColor: scheme === 'dark' ? '#000' : '#28370F', shadowOpacity: scheme === 'dark' ? 0.4 : 0.1, shadowRadius: 18, shadowOffset: { width: 0, height: 10 }, elevation: 3 }}>
-        <Text className="text-center font-quran text-[28px] text-arabic" style={{ lineHeight: 52, writingDirection: 'rtl' }}>
+        className="items-center justify-center gap-1 overflow-hidden rounded-[28px] bg-panel py-4"
+        style={shadow.card}>
+        <Image accessible={false} source={require('../../../assets/home/skyline.png')} resizeMode="cover"
+          style={{ position: 'absolute', bottom: 0, width: '100%', height: 126, opacity: 0.32 }} />
+        <Text className="text-center font-quran text-[28px] text-on-panel" style={{ lineHeight: 52, writingDirection: 'rtl' }}>
           {arabic}
         </Text>
         {box.w > 0 && (
           <View style={{ width: ring, height: ring }} className="items-center justify-center">
             <Beads size={ring} filled={allDone ? BEADS : Math.floor((n / target) * BEADS + 1e-9)} colors={colors} scheme={scheme} />
-            <Text className="font-bold text-text" style={{ fontSize: Math.round(ring * 0.27), lineHeight: Math.round(ring * 0.31), fontVariant: ['tabular-nums'] }}>
+            <Text className="font-semibold text-on-panel" style={{ fontSize: Math.round(ring * 0.26), lineHeight: Math.round(ring * 0.34), fontVariant: ['tabular-nums'] }}>
               {allDone ? 99 : n}
             </Text>
-            <Text className="font-semibold text-[15px] text-text">{allDone ? 'Tesbihat tamamlandı' : name}</Text>
-            <Text className="font-sans text-[13px] text-muted">
+            <Text className="font-medium text-[15px] leading-5 text-on-panel">{allDone ? 'Tesbihat tamamlandı' : name}</Text>
+            <Text className="font-sans text-[12px] text-panel-muted" style={{ fontVariant: ['tabular-nums'] }}>
               / {allDone ? 99 : target}
               {rounds > 0 ? ` · ${rounds} tur` : ''}
             </Text>
           </View>
         )}
-        <Text className="font-sans text-[13px] text-muted">Kartın herhangi bir yerine dokun</Text>
+        {!allDone && <Text className="rounded-full bg-panel-accent px-5 py-2 font-medium text-xs text-[#171D4C]">Saymak için dokun</Text>}
       </Pressable>
     </Animated.View>
   );
@@ -209,7 +220,8 @@ const Beads = memo(function Beads({
       }),
     [size, R],
   );
-  const [g0, g1, g2] = scheme === 'dark' ? ['#FFF8E6', '#E2D3A8', '#A8925C'] : ['#B9CF8E', '#6E8F45', '#3C5626'];
+  // Çelik-safir tesbih: ışık üstten gelir gibi açıktan koyuya
+  const [g0, g1, g2] = scheme === 'dark' ? ['#FFE5D9', '#FFA6A2', '#CE747F'] : ['#FFF0E6', '#FFA6A2', '#CF7885'];
   return (
     <Svg width={size} height={size} style={{ position: 'absolute' }}>
       <Defs>
@@ -220,9 +232,9 @@ const Beads = memo(function Beads({
         </RadialGradient>
       </Defs>
       {pts.map((p, i) => (
-        <Circle key={i} cx={p.x} cy={p.y} r={r} fill={i < filled ? 'url(#bead)' : colors.empty} />
+        <Circle key={i} cx={p.x} cy={p.y} r={r} fill={i < filled ? 'url(#bead)' : '#586297'} />
       ))}
-      {filled < BEADS && <Circle cx={pts[filled]!.x} cy={pts[filled]!.y} r={r + 3.5} fill="none" stroke={colors.accent} strokeWidth={2} />}
+      {filled < BEADS && <Circle cx={pts[filled]!.x} cy={pts[filled]!.y} r={r + 3.5} fill="none" stroke={colors['panel-accent']} strokeWidth={1.5} />}
     </Svg>
   );
 });
@@ -243,13 +255,13 @@ function TesbihatSteps() {
             accessibilityRole="tab"
             accessibilityState={{ selected: active }}
             accessibilityLabel={`${t.name} ${tesbih[i]} / 33`}
-            className={`min-h-[52px] flex-1 justify-center rounded-2xl px-2.5 py-1.5 ${
-              active ? 'border-2 border-accent bg-surface' : done ? 'border border-accent bg-accent-soft' : 'border border-border'
+            className={`min-h-[50px] flex-1 justify-center rounded-card px-2.5 py-1.5 ${
+              active ? 'border border-accent bg-accent-soft' : done ? 'border border-hairline bg-platinum-soft' : 'border border-hairline'
             }`}>
-            <Text className={`font-semibold text-[13px] ${active || done ? 'text-text' : 'text-muted'}`} numberOfLines={1}>
+            <Text className={`font-medium text-[12.5px] ${active || done ? 'text-text' : 'text-muted'}`} numberOfLines={1}>
               {t.name}
             </Text>
-            <Text className={`font-sans text-xs ${done ? 'text-accent-strong' : 'text-muted'}`} style={{ fontVariant: ['tabular-nums'] }}>
+            <Text className={`font-sans text-[11px] ${done ? 'text-accent' : 'text-muted'}`} style={{ fontVariant: ['tabular-nums'] }}>
               {tesbih[i]} / 33
             </Text>
           </Pressable>
@@ -273,8 +285,12 @@ function TargetPicker({ id }: { id: string }) {
             onPress={() => setTarget(id, t)}
             accessibilityRole="radio"
             accessibilityState={{ checked: on }}
-            className={`min-h-11 flex-1 items-center justify-center rounded-2xl border ${on ? 'border-accent bg-accent' : 'border-border bg-surface'}`}>
-            <Text className={`font-semibold text-[15px] ${on ? 'text-on-accent' : 'text-text'}`}>{t}</Text>
+            className={`min-h-11 flex-1 items-center justify-center rounded-card border ${
+              on ? 'border-accent bg-accent' : 'border-hairline bg-surface'
+            }`}>
+            <Text className={`font-medium text-[14px] ${on ? 'text-on-accent' : 'text-text'}`} style={{ fontVariant: ['tabular-nums'] }}>
+              {t}
+            </Text>
           </Pressable>
         );
       })}
