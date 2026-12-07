@@ -1,3 +1,4 @@
+import { BrandLogo } from '@/components/BrandLogo';
 import { useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { Animated, Image, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { router } from 'expo-router';
@@ -29,7 +30,8 @@ const links = [
 export default function HomeScreen() {
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
-  const tall = Math.max(360, height - insets.top);
+  const [viewportHeight, setViewportHeight] = useState(0);
+  const tall = Math.max(200, viewportHeight || height - insets.top);
   const short = Math.min(204, tall * 0.34);
   const travel = tall - short;
   const offset = useRef(new Animated.Value(0)).current;
@@ -50,9 +52,17 @@ export default function HomeScreen() {
   const saved = bookmarks.includes(page);
 
   return <View style={{ flex: 1, backgroundColor: '#172c72', paddingTop: insets.top }}>
+    <View style={{ flex: 1, overflow: 'hidden' }} onLayout={e => setViewportHeight(e.nativeEvent.layout.height)}>
     <Animated.ScrollView ref={scroll} scrollEventThrottle={16} showsVerticalScrollIndicator={false}
       onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: offset } } }], { useNativeDriver: false })}>
       <View style={{ height: tall }} />
+      <View style={s.menu}>{[
+        { title: 'Ana Sayfa', icon: MosqueIcon, action: () => scroll.current?.scrollTo({ y: 0 }) },
+        { title: 'Kur’an', icon: BookIcon, action: () => router.push('/kuran') },
+        { title: 'Namaz', icon: MosqueIcon, action: () => scroll.current?.scrollToEnd() },
+        { title: 'Kıble', icon: BeadsIcon, action: () => router.push('/kible') },
+        { title: 'Ayarlar', icon: BookmarkCheckIcon, action: () => router.push('/hafizlik-ayarlar') },
+      ].map(({ title, icon: Icon, action }, i) => <Pressable key={title} onPress={action} style={s.time}><Icon size={21} color={i ? ink : '#c95153'}/><Text style={s.small}>{title}</Text></Pressable>)}</View>
       <View style={[s.body, { minHeight: tall - short, paddingBottom: insets.bottom + 24 }]}>
         <View style={s.strip}>{state.today.map((item, index) =>
           <Pressable key={item.key} accessibilityRole="tab" accessibilityState={{ selected: current === index }}
@@ -72,20 +82,13 @@ export default function HomeScreen() {
         <Text style={s.title}>Günlük rutin</Text>
         <View style={s.row}>{links.map(({ title, icon: Icon, route }) =>
           <Pressable key={route} style={s.tile} onPress={() => router.push(route)}><Icon color={ink}/><Text style={s.small}>{title}</Text></Pressable>)}</View>
-        <View style={s.strip}>{[
-          { title: 'Ana Sayfa', icon: MosqueIcon, action: () => scroll.current?.scrollTo({ y: 0 }) },
-          { title: 'Kur’an', icon: BookIcon, action: () => router.push('/kuran') },
-          { title: 'Namaz', icon: MosqueIcon, action: () => scroll.current?.scrollToEnd() },
-          { title: 'Kıble', icon: BeadsIcon, action: () => router.push('/kible') },
-          { title: 'Ayarlar', icon: BookmarkCheckIcon, action: () => router.push('/hafizlik-ayarlar') },
-        ].map(({ title, icon: Icon, action }, i) => <Pressable key={title} onPress={action} style={s.time}><Icon size={21} color={i ? ink : '#c95153'}/><Text style={s.small}>{title}</Text></Pressable>)}</View>
         <PrayerTracker today={state.today} now={new Date(minute * 60000)}/>
       </View>
     </Animated.ScrollView>
-    <Animated.View pointerEvents="box-none" style={[s.hero, { top: insets.top, height: blend([tall, tall - travel * 0.55, short]) }]}>
+    <Animated.View pointerEvents="box-none" style={[s.hero, { top: 0, height: blend([tall, tall - travel * 0.55, short]) }]}>
       {scenes.map((source, i) => <Animated.Image key={i} pointerEvents="none" source={source} resizeMode="stretch"
         style={[s.art, { opacity: i === 0 ? 1 : i === 1 ? blend([0, 1, 1]) : blend([0, 0, 1]) }]}/>)}
-      <View pointerEvents="box-none" style={s.top}><Text style={s.logo}>iQra</Text><Pressable accessibilityLabel="Kıble pusulası" onPress={() => router.push('/kible')}><Text style={s.tool}>⌖</Text></Pressable><Pressable accessibilityLabel="Ayarlar" onPress={() => router.push('/hafizlik-ayarlar')}><Text style={s.tool}>⚙</Text></Pressable></View>
+      <View pointerEvents="box-none" style={s.top}><View style={{ flex: 1 }}><BrandLogo /></View><Pressable accessibilityLabel="Kıble pusulası" onPress={() => router.push('/kible')}><Text style={s.tool}>⌖</Text></Pressable><Pressable accessibilityLabel="Ayarlar" onPress={() => router.push('/hafizlik-ayarlar')}><Text style={s.tool}>⚙</Text></Pressable></View>
       <Animated.View pointerEvents="box-none" style={{ position: 'absolute', left: blend([width * .40, width * .54, 22]), top: blend([tall * .18, tall * .10, 56]) }}>
         <Pressable accessibilityLabel="Konum seç" onPress={() => router.push('/konum')}><Text numberOfLines={1} style={s.city}>⌖ {place.label}</Text></Pressable>
         {status === 'denied' && <Text style={s.hint}>Konum izni kapalı</Text>}
@@ -94,14 +97,15 @@ export default function HomeScreen() {
         <Animated.Text style={[s.hour, { fontSize: blend([44, 36, 24]) }]}>{formatClock(prayer.time)}</Animated.Text>
       </Animated.View>
     </Animated.View>
+    </View>
   </View>;
 }
 
 const s = StyleSheet.create({
+  menu: { flexDirection: 'row', backgroundColor: '#eee9fb', padding: 5 },
   hero: { position: 'absolute', left: 0, right: 0, overflow: 'hidden' },
   art: { position: 'absolute', width: '100%', height: '100%' },
   top: { flexDirection: 'row', alignItems: 'center', gap: 16, paddingHorizontal: 22, height: 52 },
-  logo: { flex: 1, color: 'white', fontFamily: 'Poppins_600SemiBold', fontSize: 29 },
   tool: { fontSize: 22, color: 'white', padding: 4 },
   city: { color: 'white', fontSize: 16, fontWeight: '600', paddingVertical: 4 },
   hint: { color: '#fff', fontSize: 14 }, name: { color: 'white', fontWeight: '700' }, hour: { color: 'white', fontVariant: ['tabular-nums'] },

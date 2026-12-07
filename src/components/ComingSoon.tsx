@@ -1,3 +1,4 @@
+import { BISMILLAH, stretchedBismillah } from '@/features/quran/data';
 import { Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -21,8 +22,8 @@ export function ComingSoon({ title, subtitle, step }: Props) {
           <Text className="font-sans text-[14px] leading-6 text-muted">{subtitle}</Text>
         </Card>
         <Card tone="panel" className="items-center gap-3 p-5">
-          <Text className="font-quran text-3xl leading-[72px] text-panel-accent">
-            بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ
+          <Text className="text-center font-quran text-3xl leading-[72px] text-panel-accent">
+            {stretchedBismillah(6, BISMILLAH)}
           </Text>
           <Text className="font-sans text-[12.5px] text-panel-muted">Tema ve yazı tipleri hazır</Text>
         </Card>

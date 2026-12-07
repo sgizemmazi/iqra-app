@@ -38,6 +38,7 @@ type State = Saved & {
   setStep: (i: number) => void;
   /** Bir çekim; dönen değer titreşim türünü belirler */
   tap: (now: Date) => 'tick' | 'step' | 'goal' | 'none';
+  undo: () => void;
   resetSelected: () => void;
   setTarget: (id: string, n: number) => void;
   toggleHaptics: () => void;
@@ -118,6 +119,21 @@ export const useDhikrStore = create<State>((set, get) => {
       }
       persist();
       return kind;
+    },
+    undo: () => {
+      const { selected, counts, step, tesbih } = get();
+      if (selected === 'tesbihat') {
+        const index = step > 0 && !tesbih[step] && tesbih[step - 1] === TESBIH_TARGET ? step - 1 : step;
+        if (!tesbih[index]) return;
+        const next = [...tesbih] as Saved['tesbih'];
+        next[index]! -= 1;
+        set({ tesbih: next, step: index });
+      } else {
+        const count = counts[selected] ?? 0;
+        if (!count) return;
+        set({ counts: { ...counts, [selected]: count - 1 } });
+      }
+      persist();
     },
     resetSelected: () => {
       const s = get();

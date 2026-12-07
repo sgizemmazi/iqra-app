@@ -4,22 +4,21 @@
     "slug": "iqra",
     "version": "0.1.0",
     "orientation": "portrait",
-    "icon": "./assets/icon.png",
+    "icon": "./assets/brand/launcher.png",
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#F2F3EC",
-        "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
+        "backgroundColor": "#F8F5FA",
+        "foregroundImage": "./assets/brand/q.png",
+        "monochromeImage": "./assets/brand/q.png"
       },
       "predictiveBackGestureEnabled": false
     },
     "web": {
-      "favicon": "./assets/favicon.png",
+      "favicon": "./assets/brand/favicon.png",
       "bundler": "metro",
       "output": "single"
     },
@@ -37,7 +36,7 @@
           "dark": {
             "backgroundColor": "#1C1E21"
           },
-          "image": "./assets/icon.png",
+          "image": "./assets/brand/q.png",
           "imageWidth": 120
         }
       ]

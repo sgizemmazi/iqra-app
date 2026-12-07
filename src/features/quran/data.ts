@@ -154,6 +154,6 @@ export function splitAllah(text: string): TextPart[] {
 }
 
 /** Bilgisayar hattında keşideli besmele: بِسْــــمِ … (n: uzatma sayısı) */
-export function stretchedBismillah(n: number): string {
-  return `بِسْ${'\u0640'.repeat(Math.max(1, n))}مِ اللّٰهِ الرَّحْمٰنِ الرَّحِيمِ`;
+export function stretchedBismillah(n: number, text = 'بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيمِ'): string {
+  return text.replace('م', '\u0640'.repeat(Math.max(1, n)) + 'م');
 }

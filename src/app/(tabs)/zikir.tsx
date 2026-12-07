@@ -1,17 +1,17 @@
+import { Roller } from '@/features/dhikr/Roller';
+import { BrandLogo } from '@/components/BrandLogo';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Image, Platform, Pressable, ScrollView, Text, View, type LayoutChangeEvent, type ScrollViewInstance } from 'react-native';
+import { Animated, Modal, useWindowDimensions, Platform, Pressable, ScrollView, Text, View, type ScrollViewInstance } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import Svg, { Circle, Defs, Path, RadialGradient, Stop } from 'react-native-svg';
+import Svg, { Path } from 'react-native-svg';
 
 import { useTabBarSpace } from '@/components/FloatingTabBar';
-import { ScreenTitle, useShadow, withAlpha } from '@/components/ui';
 import { dailyDhikrs } from '@/content/dailyContent';
 import { TARGETS, TESBIH_TARGET, TESBIHAT, targetOf, totalOf, useDhikrStore } from '@/features/dhikr/store';
 import { useTheme } from '@/theme/ThemeProvider';
 
-const BEADS = 33;
 const native = Platform.OS !== 'web';
 
 export default function ZikirScreen() {
@@ -25,6 +25,8 @@ export default function ZikirScreen() {
   const haptics = useDhikrStore((s) => s.haptics);
   const toggleHaptics = useDhikrStore((s) => s.toggleHaptics);
   const resetSelected = useDhikrStore((s) => s.resetSelected);
+
+  const [pickerOpen, setPickerOpen] = useState(false);
   const total = useDhikrStore((s) => totalOf(s));
 
   useEffect(() => {
@@ -38,13 +40,9 @@ export default function ZikirScreen() {
 
   return (
     <SafeAreaView edges={['top']} className="flex-1 bg-bg">
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ gap: 14, paddingTop: 8, paddingBottom: tabBarSpace + 12 }}>
+      <View style={{ flex: 1, paddingBottom: tabBarSpace }}>
         <View className="px-4">
-          <ScreenTitle
-            title="Zikir"
-            art="harbor"
-            subtitle={`Bugün toplam ${total}`}
-            right={
+          <View className="flex-row items-center justify-between gap-2 py-2"><View className="min-w-0 flex-1"><BrandLogo color={colors.text} /><Text className="text-xs text-muted">Bugün {total} zikir</Text></View>
               <View className="flex-row gap-2">
                 <Pressable
                   onPress={toggleHaptics}
@@ -70,16 +68,27 @@ export default function ZikirScreen() {
                   </Svg>
                 </Pressable>
               </View>
-            }
-          />
+          </View>
         </View>
 
-        <Counter />
-        <Text className="px-4 font-semibold text-lg text-text">Zikir seçimi</Text>
-        <Chips selected={selected} onSelect={select} />
-        <Text className="px-4 font-medium text-sm text-muted">{selected === 'tesbihat' ? 'Tesbihat adımları' : 'Tur hedefi'}</Text>
-        {selected === 'tesbihat' ? <TesbihatSteps /> : <TargetPicker id={selected} />}
-      </ScrollView>
+        <Counter openPicker={() => setPickerOpen(true)} />
+      </View>
+      <Modal transparent visible={pickerOpen} animationType="fade" onRequestClose={() => setPickerOpen(false)}>
+        <View className="flex-1 justify-end bg-black/40">
+          <Pressable className="flex-1" accessibilityLabel="Kapat" onPress={() => setPickerOpen(false)} />
+          <SafeAreaView edges={['bottom']} className="gap-4 rounded-t-3xl bg-bg py-5">
+            <View className="flex-row items-center justify-between px-4">
+              <Text className="font-semibold text-lg text-text">Zikir seçimi</Text>
+              <Pressable hitSlop={10} onPress={() => setPickerOpen(false)} accessibilityRole="button">
+                <Text className="font-medium text-accent">Tamam</Text>
+              </Pressable>
+            </View>
+            <Chips selected={selected} onSelect={select} />
+            <Text className="px-4 font-medium text-sm text-muted">{selected === 'tesbihat' ? 'Tesbihat adımları' : 'Tur hedefi'}</Text>
+            {selected === 'tesbihat' ? <TesbihatSteps /> : <TargetPicker id={selected} />}
+          </SafeAreaView>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 }
@@ -88,6 +97,7 @@ const Chips = memo(function Chips({ selected, onSelect }: { selected: string; on
   const tesbih = useDhikrStore((s) => s.tesbih);
   const counts = useDhikrStore((s) => s.counts);
   const targets = useDhikrStore((s) => s.targets);
+  const { width } = useWindowDimensions();
   const items = [
     { id: 'tesbihat', name: 'Tesbihat', status: `${tesbih[0] + tesbih[1] + tesbih[2]} / 99` },
     ...dailyDhikrs.map((d) => ({ id: d.id, name: d.name, status: `${counts[d.id] ?? 0} / ${targetOf(targets, d.id)}` })),
@@ -106,6 +116,7 @@ const Chips = memo(function Chips({ selected, onSelect }: { selected: string; on
         return (
           <Pressable
             key={it.id}
+            style={{ maxWidth: width - 32 }}
             onLayout={(e) => {
               xs.current[it.id] = e.nativeEvent.layout.x;
               if (it.id === selected && it.id !== 'tesbihat') ref.current?.scrollTo({ x: Math.max(0, e.nativeEvent.layout.x - 16), animated: false });
@@ -127,10 +138,11 @@ const Chips = memo(function Chips({ selected, onSelect }: { selected: string; on
   );
 });
 
-/** Ortadaki büyük dokunma alanı: Arapça zikir, 33 boncuklu halka ve sayaç. */
-function Counter() {
-  const { colors, scheme } = useTheme();
-  const shadow = useShadow();
+function Counter({ openPicker }: { openPicker: () => void }) {
+  const [space, setSpace] = useState(500);
+  const { width } = useWindowDimensions();
+  const undo = useDhikrStore(s => s.undo);
+  const loaded = useDhikrStore(s => s.loaded);
   const selected = useDhikrStore((s) => s.selected);
   const step = useDhikrStore((s) => s.step);
   const tesbih = useDhikrStore((s) => s.tesbih);
@@ -138,14 +150,13 @@ function Counter() {
   const targets = useDhikrStore((s) => s.targets);
   const haptics = useDhikrStore((s) => s.haptics);
   const tap = useDhikrStore((s) => s.tap);
-  const [box, setBox] = useState({ w: 0, h: 0 });
   const scale = useRef(new Animated.Value(1)).current;
 
   const isTes = selected === 'tesbihat';
   const dhikr = dailyDhikrs.find((d) => d.id === selected);
   const target = isTes ? TESBIH_TARGET : targetOf(targets, selected);
   const n = isTes ? tesbih[step]! : count % target;
-  const rounds = isTes ? 0 : Math.floor(count / target);
+
   const name = isTes ? TESBIHAT[step]!.name : dhikr?.name ?? '';
   const arabic = isTes ? TESBIHAT[step]!.arabic : dhikr?.arabic ?? '';
   const allDone = isTes && tesbih.every((t) => t >= TESBIH_TARGET);
@@ -162,103 +173,77 @@ function Counter() {
     else if (kind === 'goal') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined);
   }, [tap, haptics, scale]);
 
-  const ring = Math.max(150, Math.min(box.w - 64, 206));
+  const shownCount = allDone ? 99 : n;
+  const shownTarget = allDone ? 99 : target;
+
+  const canUndo = isTes ? n > 0 || (step > 0 && tesbih[step - 1] === TESBIH_TARGET) : count > 0;
+  const compact = space < 490;
+  const long = arabic.length > 30 || name.length > 20;
+  const arabicSize = Math.min(width * (long ? 0.064 : 0.117), space * (long ? 0.047 : 0.08), 52);
+  const rollerHeight = Math.min(space * 0.29, width * 0.51, 208);
+  const numberSize = Math.min(space * 0.145, width * (shownTarget >= 1000 ? 0.135 : 0.2), 92);
 
   return (
-    <Animated.View style={{ marginHorizontal: 16, transform: [{ scale }] }}>
-      <Pressable
-        onPress={onPress}
-        onLayout={(e: LayoutChangeEvent) => setBox({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}
-        accessibilityRole="button"
-        accessibilityLabel={`${name} say, şu an ${n} / ${target}`}
-        accessibilityHint="Saymak için dokun"
-        className="items-center justify-center gap-1 overflow-hidden rounded-[28px] bg-panel py-4"
-        style={shadow.card}>
-        <Image accessible={false} source={require('../../../assets/home/skyline.png')} resizeMode="cover"
-          style={{ position: 'absolute', bottom: 0, width: '100%', height: 126, opacity: 0.32 }} />
-        <Text className="text-center font-quran text-[28px] text-on-panel" style={{ lineHeight: 52, writingDirection: 'rtl' }}>
-          {arabic}
-        </Text>
-        {box.w > 0 && (
-          <View style={{ width: ring, height: ring }} className="items-center justify-center">
-            <Beads size={ring} filled={allDone ? BEADS : Math.floor((n / target) * BEADS + 1e-9)} colors={colors} scheme={scheme} />
-            <Text className="font-semibold text-on-panel" style={{ fontSize: Math.round(ring * 0.26), lineHeight: Math.round(ring * 0.34), fontVariant: ['tabular-nums'] }}>
-              {allDone ? 99 : n}
-            </Text>
-            <Text className="font-medium text-[15px] leading-5 text-on-panel">{allDone ? 'Tesbihat tamamlandı' : name}</Text>
-            <Text className="font-sans text-[12px] text-panel-muted" style={{ fontVariant: ['tabular-nums'] }}>
-              / {allDone ? 99 : target}
-              {rounds > 0 ? ` · ${rounds} tur` : ''}
-            </Text>
-          </View>
-        )}
-        {!allDone && <Text className="rounded-full bg-panel-accent px-5 py-2 font-medium text-xs text-[#171D4C]">Saymak için dokun</Text>}
+    <View className="flex-1 items-center justify-evenly" onLayout={e => setSpace(e.nativeEvent.layout.height)}>
+      <Pressable onPress={openPicker} accessibilityRole="button" accessibilityLabel={name + ', zikir ve hedef seçimi'}
+        className="w-full items-center px-4">
+        <Text className="text-center font-quran text-arabic" maxFontSizeMultiplier={1.15}
+          style={{ fontSize: arabicSize, lineHeight: arabicSize * 1.85, writingDirection: 'rtl' }}>{arabic}</Text>
+        <View className="flex-row items-center gap-2">
+          <Text className="shrink text-center font-semibold text-text" maxFontSizeMultiplier={1.2}
+            style={{ fontSize: long || compact ? 17 : 23 }}>{name}</Text>
+          <Svg width={18} height={12} viewBox="0 0 18 12">
+            <Path d="M2 2l7 7 7-7" stroke="#827498" strokeWidth={2.5} strokeLinecap="round" fill="none" />
+          </Svg>
+        </View>
       </Pressable>
-    </Animated.View>
+      <View className="w-full items-center">
+        <View className="flex-row items-baseline gap-3">
+          <Animated.Text maxFontSizeMultiplier={1.1} className="font-semibold text-text"
+            style={{ fontSize: numberSize, lineHeight: numberSize * 1.28, transform: [{ scale }] }}>{shownCount}</Animated.Text>
+          <Text maxFontSizeMultiplier={1.1} className="font-medium text-muted" style={{ fontSize: numberSize * 0.43 }}>/ {shownTarget}</Text>
+        </View>
+        <View className="mt-1 h-2 w-[72%] rounded-full bg-[#e3d8eb]">
+          <View style={{ width: `${100 * shownCount / shownTarget}%`, height: 8, borderRadius: 4, backgroundColor: '#ff7968' }} />
+        </View>
+      </View>
+      <Roller height={rollerHeight} disabled={!loaded || allDone} advance={onPress} />
+      <Text className="font-medium text-text" style={{ fontSize: compact ? 16 : 21 }}>
+        {allDone ? 'Tesbihat tamamlandı' : 'Aşağı kaydır ↓'}
+      </Text>
+      <Pressable disabled={!canUndo} onPress={undo} accessibilityRole="button" accessibilityState={{ disabled: !canUndo }}
+        className="min-h-11 flex-row items-center justify-center gap-2 px-5" style={{ opacity: canUndo ? 1 : 0.45 }}>
+        <Svg width={21} height={21} viewBox="0 0 24 24">
+          <Path d="M9 4L3 10l6 6M3 10h12a5 5 0 010 10h-4" fill="none" stroke="#92849f" strokeWidth={2} strokeLinecap="round" />
+        </Svg>
+        <Text className="font-medium text-base text-muted">Geri al</Text>
+      </Pressable>
+    </View>
   );
 }
-
-/** 33 boncuklu tesbih halkası; sıradaki boncuk halkalı. */
-const Beads = memo(function Beads({
-  size,
-  filled,
-  colors,
-  scheme,
-}: {
-  size: number;
-  filled: number;
-  colors: Record<string, string>;
-  scheme: 'light' | 'dark';
-}) {
-  const r = size * 0.027;
-  const R = size / 2 - r * 2.2;
-  const pts = useMemo(
-    () =>
-      Array.from({ length: BEADS }, (_, i) => {
-        const a = (2 * Math.PI * (i + 0.5)) / BEADS;
-        return { x: size / 2 + R * Math.sin(a), y: size / 2 - R * Math.cos(a) };
-      }),
-    [size, R],
-  );
-  // Çelik-safir tesbih: ışık üstten gelir gibi açıktan koyuya
-  const [g0, g1, g2] = scheme === 'dark' ? ['#FFE5D9', '#FFA6A2', '#CE747F'] : ['#FFF0E6', '#FFA6A2', '#CF7885'];
-  return (
-    <Svg width={size} height={size} style={{ position: 'absolute' }}>
-      <Defs>
-        <RadialGradient id="bead" cx="35%" cy="30%" r="70%">
-          <Stop offset="0" stopColor={g0} />
-          <Stop offset="0.55" stopColor={g1} />
-          <Stop offset="1" stopColor={g2} />
-        </RadialGradient>
-      </Defs>
-      {pts.map((p, i) => (
-        <Circle key={i} cx={p.x} cy={p.y} r={r} fill={i < filled ? 'url(#bead)' : '#586297'} />
-      ))}
-      {filled < BEADS && <Circle cx={pts[filled]!.x} cy={pts[filled]!.y} r={r + 3.5} fill="none" stroke={colors['panel-accent']} strokeWidth={1.5} />}
-    </Svg>
-  );
-});
 
 function TesbihatSteps() {
   const tesbih = useDhikrStore((s) => s.tesbih);
   const step = useDhikrStore((s) => s.step);
+  const { fontScale } = useWindowDimensions();
   const setStep = useDhikrStore((s) => s.setStep);
   return (
-    <View accessibilityRole="tablist" className="flex-row gap-2 px-4">
+    <View accessibilityRole="tablist" className="flex-row flex-wrap gap-2 px-4">
       {TESBIHAT.map((t, i) => {
         const active = i === step;
         const done = tesbih[i]! >= TESBIH_TARGET;
         return (
           <Pressable
             key={t.name}
+            style={{ flexBasis: 100 * fontScale, flexGrow: 1, flexShrink: 1 }}
             onPress={() => setStep(i)}
             accessibilityRole="tab"
             accessibilityState={{ selected: active }}
             accessibilityLabel={`${t.name} ${tesbih[i]} / 33`}
-            className={`min-h-[50px] flex-1 justify-center rounded-card px-2.5 py-1.5 ${
+            className={`min-h-[50px] justify-center rounded-card px-2.5 py-1.5 ${
               active ? 'border border-accent bg-accent-soft' : done ? 'border border-hairline bg-platinum-soft' : 'border border-hairline'
             }`}>
-            <Text className={`font-medium text-[12.5px] ${active || done ? 'text-text' : 'text-muted'}`} numberOfLines={1}>
+            <Text className={`font-medium text-[12.5px] ${active || done ? 'text-text' : 'text-muted'}`}>
               {t.name}
             </Text>
             <Text className={`font-sans text-[11px] ${done ? 'text-accent' : 'text-muted'}`} style={{ fontVariant: ['tabular-nums'] }}>

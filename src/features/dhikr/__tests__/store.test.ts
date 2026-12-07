@@ -35,3 +35,16 @@ describe('zikir sayacı', () => {
     expect(r.history['2026-11-08']).toBe(50);
   });
 });
+
+it('geri al adım geçişini geri döndürür ve sıfırın altına inmez', () => {
+  useDhikrStore.setState({ day: '2026-11-09', selected: 'tesbihat', step: 0, tesbih: [32, 0, 0] });
+  const { tap, undo, select } = useDhikrStore.getState();
+  tap(now);
+  undo();
+  expect(useDhikrStore.getState()).toMatchObject({ step: 0, tesbih: [32, 0, 0] });
+  select('havle');
+  useDhikrStore.setState({ counts: { havle: 1 } });
+  undo();
+  undo();
+  expect(useDhikrStore.getState().counts.havle).toBe(0);
+});

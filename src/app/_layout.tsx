@@ -43,6 +43,7 @@ function RootStack() {
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
+    LeagueSpartan_600SemiBold: require('../../assets/fonts/LeagueSpartan_600SemiBold.ttf'),
     Poppins_300Light,
     Poppins_400Regular,
     Poppins_500Medium,

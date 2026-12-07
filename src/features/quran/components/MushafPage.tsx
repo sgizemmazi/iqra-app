@@ -5,7 +5,7 @@ import { useTheme } from '@/theme/ThemeProvider';
 
 import { AyahRosette } from './AyahRosette';
 
-import { arabicNumber, BISMILLAH, juzOf, locate, pageRange, quranMeal, quranText, simplifyScript, splitAllah, stretchedBismillah, SURAHS, type QuranScript } from '../data';
+import { arabicNumber, BISMILLAH, stretchedBismillah, juzOf, locate, pageRange, quranMeal, quranText, simplifyScript, splitAllah, SURAHS, type QuranScript } from '../data';
 import type { ReaderMode } from '../store';
 
 /** Sayfa çerçevesi: temanın safir/çelik ailesinde */
@@ -37,6 +37,7 @@ function buildBlocks(page: number, script: QuranScript): Block[] {
       // Fâtiha'da besmele 1. ayettir; Tevbe besmelesizdir
       if (ref.surah !== 1 && ref.surah !== 9) blocks.push({ kind: 'bismillah' });
     }
+    if (i === 1) run = null; // Fâtiha’nın ilk ayeti ayrı hat satırında gösterilir.
     if (!run) {
       run = { kind: 'ayahs', items: [] };
       blocks.push(run);
@@ -56,9 +57,6 @@ export const MushafPage = memo(function MushafPage({ page, mode, fontSize: baseS
   const pc = script === 'bilgisayar';
   const fontSize = pc ? Math.round(baseSize * 0.95) : baseSize;
   const font = pc ? 'font-naskh' : 'font-quran';
-  // Keşideli besmele sayfa genişliğini doldursun (Amiri ölçüleri: metin ≈6.9em, keşide ≈0.2em)
-  const bisSize = Math.round(fontSize * 1.05);
-  const bisStretch = Math.min(60, Math.max(2, Math.floor(((width - 60) * 0.8 - bisSize * 6.9) / (bisSize * 0.2))));
   const [start] = pageRange(page);
   const juz = juzOf(start);
   // Harekeler (şedde+üstün vb.) satır kutusunun dışına taşmasın
@@ -83,13 +81,14 @@ export const MushafPage = memo(function MushafPage({ page, mode, fontSize: baseS
               if (b.kind === 'header') return <SurahHeader key={`h${b.surah}`} surah={b.surah} />;
               if (b.kind === 'bismillah')
                 return (
-                  <Text
-                    key={`b${k}`}
-                    accessibilityLabel="Besmele"
-                    className={`text-center ${pc ? 'font-naskh-medium' : 'font-quran-medium'} text-text`}
-                    style={{ fontSize: bisSize, lineHeight: Math.round(bisSize * 2.5), paddingTop: topPad }}>
-                    {pc ? stretchedBismillah(bisStretch) : BISMILLAH}
-                  </Text>
+                  <Besmele key={`b${k}`} pc={pc} fontSize={fontSize} />
+                );
+              if (mode === 'mushaf' && b.items[0]?.index === 0)
+                return (
+                  <View key="fatiha-besmele" className="items-center">
+                    <Besmele pc={pc} fontSize={fontSize} />
+                    <Text><AyahMark ayah={1} pc={pc} size={fontSize} lineHeight={lineHeight} /></Text>
+                  </View>
                 );
               return mode === 'mushaf' ? (
                 <Text
@@ -120,6 +119,18 @@ export const MushafPage = memo(function MushafPage({ page, mode, fontSize: baseS
     </View>
   );
 });
+
+function Besmele({ pc, fontSize }: { pc: boolean; fontSize: number }) {
+  return (
+    <Text
+      selectable
+      accessibilityLabel="Bismillâhirrahmânirrahîm"
+      className={`${pc ? 'font-naskh' : 'font-quran'} self-stretch text-center text-arabic`}
+      style={{ fontSize, lineHeight: Math.ceil(fontSize * 2.3), writingDirection: 'rtl' }}>
+      {stretchedBismillah(8, pc ? undefined : BISMILLAH)}
+    </Text>
+  );
+}
 
 function SurahHeader({ surah }: { surah: number }) {
   const s = SURAHS[surah - 1]!;
@@ -166,8 +177,9 @@ function MealList({
         const range = end > it.index ? `${it.ayah}-${it.ayah + (end - it.index)}` : String(it.ayah);
         return (
           <View key={it.index} className="gap-2 py-3" style={{ borderTopWidth: k === 0 ? 0 : 1, borderColor: dividerColor }}>
+            {it.index === 0 && <Besmele pc={pc} fontSize={fontSize} />}
             <Text className={`${font} text-text`} style={{ fontSize, lineHeight, paddingTop: Math.round(fontSize * 0.3), textAlign: 'right', writingDirection: 'rtl' }}>
-              <AyahText text={it.text} pc={pc} allahColor={allahColor} />
+              {it.index !== 0 && <AyahText text={it.text} pc={pc} allahColor={allahColor} />}
               <AyahMark ayah={it.ayah} pc={pc} size={fontSize} lineHeight={lineHeight} />
             </Text>
             {t !== '' && (
