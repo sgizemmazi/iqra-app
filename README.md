@@ -1,7 +1,7 @@
 # iQra
 
 <p align="center">
-  <img src="docs/images/cover.jpg" alt="iQra: vakitler, ana sayfa ve zikirmatik ekranları" width="100%" />
+  <img src="docs/images/cover.png" alt="iQra: vakitler, ana sayfa ve zikirmatik ekranları" width="100%" />
 </p>
 
 Türkiye odaklı, local-first bir İslami yaşam uygulaması. Namaz vakitleri, kıble, Kur'an-ı Kerîm, hafızlık planı, zikirmatik ve hadisler tek uygulamada; temel özelliklerin tamamı internetsiz çalışır.
